@@ -1,0 +1,296 @@
+@{
+    ViewData["Title"] = "Akıllı Ev Kampanyaları";
+}
+
+@section Styles{
+    <style>
+        .campaign-hero {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border-radius: 1.5rem;
+            padding: 4rem 2rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .campaign-card {
+            border: 2px solid #e9ecef;
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #ffc107;
+        }
+
+        .campaign-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .campaign-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffc107;
+            margin: 1rem 0;
+        }
+
+        .original-price {
+            font-size: 1.2rem;
+            text-decoration: line-through;
+            color: #6c757d;
+            margin-right: 0.5rem;
+        }
+
+        .final-price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #28a745;
+        }
+
+        .price-section {
+            margin: 1.5rem 0;
+        }
+    </style>
+}
+
+<div class="campaign-hero">
+    <h1 class="display-4 fw-bold mb-3">Akıllı Ev Kampanyaları</h1>
+    <p class="lead mb-4">Sınırlı süre özel fırsatlar ve avantajlı paket fiyatları</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-truck me-1"></i>750 TL üzeri ücretsiz kargo</span>
+        <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-shield-check me-1"></i>Güvenli ödeme</span>
+        <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-arrow-repeat me-1"></i>Kolay iade</span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="campaign-card">
+                <span class="campaign-badge">Yeni</span>
+                <i class="bi bi-lightning-charge-fill fs-1 text-warning mb-3 d-block"></i>
+                <h4 class="fw-bold mb-3">Enerji Tasarrufu Paketi</h4>
+                <p class="text-muted mb-3">
+                    Akıllı priz, termostat ve LED ampul bir arada. Enerji faturalarınızı düşürün, tasarruf edin.
+                </p>
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline justify-content-center mb-2">
+                        <span class="original-price">₺1.087,90</span>
+                        <span class="campaign-price">%25 İndirim</span>
+                    </div>
+                    <div class="final-price text-center">₺816,00</div>
+                </div>
+                <ul class="list-unstyled mb-4">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Wi-Fi Akıllı Priz</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Akıllı Termostat</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Renkli LED Ampul</li>
+                </ul>
+                <form asp-action="AddPackage" method="post" class="w-100">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="packageName" value="Enerji Tasarrufu Paketi" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Campaigns")" />
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="campaign-card">
+                <span class="campaign-badge">Popüler</span>
+                <i class="bi bi-shield-check-fill fs-1 text-danger mb-3 d-block"></i>
+                <h4 class="fw-bold mb-3">Güvenlik Seti</h4>
+                <p class="text-muted mb-3">
+                    Evinizi 7/24 güvence altına alın. Kamera, sensör ve alarm sistemi ile tam koruma.
+                </p>
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline justify-content-center mb-2">
+                        <span class="original-price">₺4.697,00</span>
+                        <span class="campaign-price">%30 İndirim</span>
+                    </div>
+                    <div class="final-price text-center">₺3.288,00</div>
+                </div>
+                <ul class="list-unstyled mb-4">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>1080p Güvenlik Kamerası</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Kapı/Pencere Sensörü</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Hareket Algılayıcı</li>
+                </ul>
+                <form asp-action="AddPackage" method="post" class="w-100">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="packageName" value="Güvenlik Seti" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Campaigns")" />
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="campaign-card">
+                <span class="campaign-badge">Özel</span>
+                <i class="bi bi-house-heart-fill fs-1 text-primary mb-3 d-block"></i>
+                <h4 class="fw-bold mb-3">Tam Ev Paketi</h4>
+                <p class="text-muted mb-3">
+                    Tüm kategorilerden seçilmiş ürünler. Evinizi tamamen akıllı hale getirin.
+                </p>
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline justify-content-center mb-2">
+                        <span class="original-price">₺5.776,90</span>
+                        <span class="campaign-price">%35 İndirim</span>
+                    </div>
+                    <div class="final-price text-center">₺3.755,00</div>
+                </div>
+                <ul class="list-unstyled mb-4">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>5+ Ürün Seçimi</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Ücretsiz Kargo</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Kurulum Desteği</li>
+                </ul>
+                <form asp-action="AddPackage" method="post" class="w-100">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="packageName" value="Tam Ev Paketi" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Campaigns")" />
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="campaign-card">
+                <span class="campaign-badge">Yeni Başlayanlar</span>
+                <i class="bi bi-lightbulb-fill fs-1 text-warning mb-3 d-block"></i>
+                <h4 class="fw-bold mb-3">Başlangıç Paketi</h4>
+                <p class="text-muted mb-3">
+                    Akıllı ev dünyasına ilk adımınızı atın. Temel ürünlerle başlayın.
+                </p>
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline justify-content-center mb-2">
+                        <span class="original-price">₺408,90</span>
+                        <span class="campaign-price">%20 İndirim</span>
+                    </div>
+                    <div class="final-price text-center">₺327,00</div>
+                </div>
+                <ul class="list-unstyled mb-4">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>LED Ampul</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Akıllı Priz</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Kurulum Rehberi</li>
+                </ul>
+                <form asp-action="AddPackage" method="post" class="w-100">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="packageName" value="Başlangıç Paketi" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Campaigns")" />
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="campaign-card">
+                <span class="campaign-badge">Premium</span>
+                <i class="bi bi-star-fill fs-1 text-warning mb-3 d-block"></i>
+                <h4 class="fw-bold mb-3">Premium Paket</h4>
+                <p class="text-muted mb-3">
+                    En gelişmiş özelliklere sahip ürünler. Lüks akıllı ev deneyimi.
+                </p>
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline justify-content-center mb-2">
+                        <span class="original-price">₺1.506,90</span>
+                        <span class="campaign-price">%40 İndirim</span>
+                    </div>
+                    <div class="final-price text-center">₺904,00</div>
+                </div>
+                <ul class="list-unstyled mb-4">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Premium Ürünler</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Özel Kurulum</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>7/24 Destek</li>
+                </ul>
+                <form asp-action="AddPackage" method="post" class="w-100">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="packageName" value="Premium Paket" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Campaigns")" />
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="campaign-card">
+                <span class="campaign-badge">Sensör Paketi</span>
+                <i class="bi bi-radar fs-1 text-info mb-3 d-block"></i>
+                <h4 class="fw-bold mb-3">Sensör Seti</h4>
+                <p class="text-muted mb-3">
+                    Tüm sensör çeşitleri bir arada. Evinizi akıllı sensörlerle donatın.
+                </p>
+                <div class="price-section">
+                    <div class="d-flex align-items-baseline justify-content-center mb-2">
+                        <span class="original-price">₺8.495,00</span>
+                        <span class="campaign-price">%28 İndirim</span>
+                    </div>
+                    <div class="final-price text-center">₺6.116,00</div>
+                </div>
+                <ul class="list-unstyled mb-4">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>6 Farklı Sensör</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Merkezi Kontrol</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Mobil Bildirim</li>
+                </ul>
+                <form asp-action="AddPackage" method="post" class="w-100">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="packageName" value="Sensör Seti" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Campaigns")" />
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="alert alert-warning" role="alert">
+                <h5 class="alert-heading"><i class="bi bi-clock me-2"></i>Kampanya Süresi</h5>
+                <p class="mb-0">
+                    Tüm kampanyalar sınırlı sürelidir. Stoklar tükendiğinde kampanyalar sona erebilir.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="alert alert-success" role="alert">
+                <h5 class="alert-heading"><i class="bi bi-check-circle me-2"></i>Kampanya Avantajları</h5>
+                <p class="mb-0">
+                    Kampanya fiyatları sepetinize eklendiğinde otomatik olarak uygulanır. 
+                    Kurumsal ve ajans müşterilerimiz ek indirimlerden faydalanabilir.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4 mb-5">
+        <h4 class="fw-bold mb-3">Kampanyalardan Haberdar Olun</h4>
+        <p class="text-muted mb-4">Yeni kampanyalar ve özel fırsatlar için e-posta bültenimize abone olun</p>
+        <form class="d-flex justify-content-center gap-2" style="max-width: 500px; margin: 0 auto;">
+            <input type="email" class="form-control" placeholder="E-posta adresiniz" required />
+            <button class="btn btn-warning px-4" type="submit">
+                <i class="bi bi-envelope me-1"></i>Abone Ol
+            </button>
+        </form>
+    </div>
+</div>

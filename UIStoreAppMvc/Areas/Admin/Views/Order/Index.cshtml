@@ -1,0 +1,121 @@
+@model IEnumerable<Application.DTOs.OrderDTOs.OrderDto>
+@using Domain.Enums
+@{
+    ViewData["Title"] = "Verilen Siparişler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Siparişler</h3>
+        <p class="text-muted mb-0 small">Tüm siparişleri görüntüleyin ve yönetin</p>
+    </div>
+</div>
+
+<div class="card card-admin p-0">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            Henüz verilmiş sipariş bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">#</th>
+                        <th>Müşteri</th>
+                        <th style="width: 150px;">Tarih</th>
+                        <th>Adres</th>
+                        <th style="width: 120px;" class="text-end">Toplam</th>
+                        <th style="width: 150px;">Durum</th>
+                        <th style="width: 350px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        var statusClass = order.Status == "Paid" ? "bg-success" :
+                                         order.Status == "Pending" ? "bg-warning text-dark" :
+                                         order.Status == "Cancelled" ? "bg-danger" :
+                                         order.Status == "Shipped" ? "bg-info text-dark" :
+                                         order.Status == "Delivered" ? "bg-primary" : "bg-secondary";
+                        <tr>
+                            <td class="fw-bold text-muted">#@order.Id</td>
+                            <td>
+                                <div class="fw-semibold">@(order.CustomerFullName ?? "-")</div>
+                            </td>
+                            <td>
+                                <div class="small">@order.OrderDate.ToString("dd.MM.yyyy")</div>
+                                <div class="small text-muted">@order.OrderDate.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <div class="small text-muted">@(order.AddressSummary?.Length > 40 ? order.AddressSummary.Substring(0, 40) + "..." : order.AddressSummary ?? "-")</div>
+                            </td>
+                            <td class="text-end">
+                                <span class="fw-bold text-primary">@order.TotalPrice.ToString("C2")</span>
+                            </td>
+                            <td>
+                                <span class="badge @statusClass">@order.Status</span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details","Order", new { area = "Admin", id = order.Id })">
+                                        <i class="bi bi-eye me-1"></i> Detay
+                                    </a>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="Order"
+                                          asp-action="UpdateStatus"
+                                          method="post"
+                                          class="d-flex gap-1">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@order.Id" />
+                                        @{
+                                            var allStatuses = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>();
+                                        }
+                                        <select name="status" class="form-select form-select-sm" style="min-width: 140px;">
+                                            @foreach (var s in allStatuses)
+                                            {
+                                                var display = s switch
+                                                {
+                                                    OrderStatus.Pending => "Hazırlanıyor",
+                                                    OrderStatus.Paid => "Ödendi",
+                                                    OrderStatus.Shipped => "Kargoda",
+                                                    OrderStatus.Delivered => "Teslim Edildi",
+                                                    OrderStatus.Cancelled => "İptal Edildi",
+                                                    _ => s.ToString()
+                                                };
+                                                <option value="@( (int)s )" selected="@(order.Status == s.ToString() ? "selected" : null)">
+                                                    @display
+                                                </option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-arrow-repeat me-1"></i>
+                                        </button>
+                                    </form>
+
+                                    <form asp-area="Admin"
+                                          asp-controller="Order"
+                                          asp-action="Delete"
+                                          method="post"
+                                          onsubmit="return confirm('Siparişi silmek istediğinize emin misiniz?');"
+                                          style="display:inline-block">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@order.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

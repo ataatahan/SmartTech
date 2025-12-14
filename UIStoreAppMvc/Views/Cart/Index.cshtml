@@ -1,0 +1,251 @@
+@using Application.DTOs.CartItemDTOs
+@model IEnumerable<CartItemDto>
+
+@{
+    ViewData["Title"] = "Sepetim";
+    var cartItems = Model?.ToList() ?? new List<CartItemDto>();
+    var total = cartItems.Sum(x => x.UnitPrice * x.Quantity);
+    var itemCount = cartItems.Sum(x => x.Quantity);
+}
+
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Ana Sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Sepetim</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fa-solid fa-cart-shopping me-2"></i>Alýþveriþ Sepetim
+            @if (itemCount > 0)
+            {
+                <span class="badge bg-primary">@itemCount Ürün</span>
+            }
+        </h2>
+    </div>
+</div>
+
+@if (!cartItems.Any())
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-cart-shopping text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="mt-4 mb-3">Sepetiniz Boþ</h4>
+                    <p class="text-muted mb-4">Henüz sepetinize ürün eklemediniz.</p>
+                    <a href="@Url.Action("Index", "Product")" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-bag-shopping me-2"></i>Alýþveriþe Baþla
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">Sepetinizdeki Ürünler</h5>
+                    <form asp-action="Clear" method="post" onsubmit="return confirm('Sepeti temizlemek istediðinize emin misiniz?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-trash me-1"></i>Sepeti Temizle
+                        </button>
+                    </form>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ürün</th>
+                                    <th class="text-center">Fiyat</th>
+                                    <th class="text-center" style="width: 150px;">Adet</th>
+                                    <th class="text-end">Toplam</th>
+                                    <th class="text-center" style="width: 80px;">Ýþlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in cartItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="/images/products/@item.ImageUrl" 
+                                                     alt="@item.Name" 
+                                                     class="rounded me-3" 
+                                                     style="width: 80px; height: 80px; object-fit: cover;">
+                                                <div>
+                                                    <h6 class="mb-0">@item.Name</h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <strong>@item.UnitPrice.ToString("C2")</strong>
+                                        </td>
+                                        <td class="align-middle">
+                                            <form asp-action="UpdateQuantity" method="post" class="d-flex justify-content-center">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <div class="input-group input-group-sm" style="width: 120px;">
+                                                    <button type="button" class="btn btn-outline-secondary btn-minus" data-product-id="@item.ProductId">
+                                                        <i class="fa-solid fa-minus"></i>
+                                                    </button>
+                                                    <input type="number" 
+                                                           name="quantity" 
+                                                           value="@item.Quantity" 
+                                                           min="1" 
+                                                           max="999"
+                                                           class="form-control text-center quantity-input"
+                                                           data-product-id="@item.ProductId">
+                                                    <button type="button" class="btn btn-outline-secondary btn-plus" data-product-id="@item.ProductId">
+                                                        <i class="fa-solid fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td class="text-end align-middle">
+                                            <strong class="text-primary">@((item.UnitPrice * item.Quantity).ToString("C2"))</strong>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <form asp-action="Remove" method="post" style="display: inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Sepetten Çýkar">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Devam et butonu -->
+            <a href="@Url.Action("Index", "Product")" class="btn btn-outline-primary">
+                <i class="fa-solid fa-arrow-left me-2"></i>Alýþveriþe Devam Et
+            </a>
+        </div>
+
+        <!-- Özet Bölümü -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-receipt me-2"></i>Sipariþ Özeti</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Ara Toplam:</span>
+                        <strong>@total.ToString("C2")</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Kargo:</span>
+                        <strong class="text-success">
+                            @if (total >= 250)
+                            {
+                                <span>Ücretsiz</span>
+                            }
+                            else
+                            {
+                                <span>?29,90</span>
+                            }
+                        </strong>
+                    </div>
+                    @if (total < 250)
+                    {
+                        <div class="alert alert-info small mb-3">
+                            <i class="fa-solid fa-truck-fast me-1"></i>
+                            <strong>@((250 - total).ToString("C2"))</strong> deðerinde daha ürün ekleyin, 
+                            kargo ücretsiz olsun!
+                        </div>
+                    }
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Toplam:</strong>
+                        <strong class="text-primary fs-5">
+                            @if (total >= 250)
+                            {
+                                @total.ToString("C2")
+                            }
+                            else
+                            {
+                                @((total + 29.90m).ToString("C2"))
+                            }
+                        </strong>
+                    </div>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <a href="@Url.Action("Checkout", "Order")" class="btn btn-success w-100 btn-lg mb-2">
+                            <i class="fa-solid fa-credit-card me-2"></i>Ödemeye Geç
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning small mb-2">
+                            <i class="fa-solid fa-info-circle me-1"></i>
+                            Ödeme yapabilmek için giriþ yapmanýz gerekmektedir.
+                        </div>
+                        <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Index", "Cart") })" 
+                           class="btn btn-primary w-100 btn-lg mb-2">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i>Giriþ Yap
+                        </a>
+                        <a href="@Url.Action("Register", "Account")" class="btn btn-outline-primary w-100">
+                            <i class="fa-solid fa-user-plus me-2"></i>Kayýt Ol
+                        </a>
+                    }
+                </div>
+                <div class="card-footer bg-light text-center small text-muted">
+                    <i class="fa-solid fa-shield-halved me-1"></i>Güvenli Ödeme
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Plus button
+            $('.btn-plus').click(function() {
+                var productId = $(this).data('product-id');
+                var input = $('.quantity-input[data-product-id="' + productId + '"]');
+                var currentVal = parseInt(input.val()) || 1;
+                input.val(currentVal + 1);
+                input.closest('form').submit();
+            });
+
+            // Minus button
+            $('.btn-minus').click(function() {
+                var productId = $(this).data('product-id');
+                var input = $('.quantity-input[data-product-id="' + productId + '"]');
+                var currentVal = parseInt(input.val()) || 1;
+                if (currentVal > 1) {
+                    input.val(currentVal - 1);
+                    input.closest('form').submit();
+                }
+            });
+
+            // Input change
+            $('.quantity-input').change(function() {
+                var val = parseInt($(this).val());
+                if (val < 1 || isNaN(val)) {
+                    $(this).val(1);
+                }
+                $(this).closest('form').submit();
+            });
+        });
+    </script>
+}

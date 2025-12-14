@@ -1,0 +1,72 @@
+@model Application.DTOs.ProductDTOs.UpdateProductDto
+@{
+    ViewData["Title"] = "Ürün Güncelle";
+}
+
+<h3>Ürün Güncelle</h3>
+<form asp-action="Update" asp-area="Admin" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label class="form-label">Ürün Adý</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Fiyat</label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Stok</label>
+                <input asp-for="Stock" class="form-control" />
+                <span asp-validation-for="Stock" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ýndirim (0-1)</label>
+                <input asp-for="Discount" class="form-control" />
+                <span asp-validation-for="Discount" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <select asp-for="CategoryId" asp-items="@(new SelectList(ViewBag.Categories as IEnumerable<Application.DTOs.CategoryDTOs.CategoryDto>, "Id", "Name", Model.CategoryId))" class="form-select">
+                    <option value="">Seçiniz</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mevcut Görsel</label>
+                <div>
+                    <img src="/images/products/@(Model.CurrentImageUrl ?? "Default.png")" style="width:120px;height:120px;object-fit:cover;border-radius:.5rem" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Yeni Görsel (isteðe baðlý)</label>
+                <input asp-for="NewImageFile" type="file" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Açýklama</label>
+                <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-primary">Güncelle</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index","Product", new { area = "Admin" })">Vazgeç</a>
+        </div>
+    </div>
+</form>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,129 @@
+@using Application.DTOs.ContactMessageDTOs
+@model IEnumerable<ContactMessageDto>
+@{
+    ViewData["Title"] = "İletişim Mesajları";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var unreadCount = ViewBag.UnreadCount as int? ?? 0;
+}
+
+<style>
+    .message-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid #e2e8f0;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .message-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        border-left-color: #2563eb;
+    }
+
+    .message-card.unread {
+        border-left-color: #f59e0b;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.05) 0%, #ffffff 100%);
+    }
+
+    .message-card.read {
+        border-left-color: #e2e8f0;
+    }
+
+    .badge-unread {
+        background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">İletişim Mesajları</h3>
+        <p class="text-muted mb-0 small">Gelen tüm iletişim mesajlarını buradan görüntüleyebilirsiniz</p>
+    </div>
+    @if (unreadCount > 0)
+    {
+        <div>
+            <span class="badge-unread">
+                <i class="bi bi-envelope-fill me-1"></i>@unreadCount Okunmamış Mesaj
+            </span>
+        </div>
+    }
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="row g-3">
+        @foreach (var message in Model)
+        {
+            <div class="col-12">
+                <div class="message-card @(message.IsRead ? "read" : "unread") p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-person-fill text-primary fs-5"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <h5 class="mb-0 fw-bold">@message.Name</h5>
+                                        @if (!message.IsRead)
+                                        {
+                                            <span class="badge bg-warning text-dark">Yeni</span>
+                                        }
+                                    </div>
+                                    <p class="text-muted mb-0 small">
+                                        <i class="bi bi-envelope me-1"></i>@message.Email
+                                    </p>
+                                </div>
+                            </div>
+                            <h6 class="fw-semibold mb-2 text-primary">@message.Subject</h6>
+                            <p class="text-muted mb-3">@(message.Message.Length > 150 ? message.Message.Substring(0, 150) + "..." : message.Message)</p>
+                            <div class="d-flex align-items-center gap-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>@message.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                                </small>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <a href="@Url.Action("Detail", "ContactMessage", new { area = "Admin", id = message.Id })" 
+                               class="btn btn-primary">
+                                <i class="bi bi-eye me-1"></i>Detay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card card-admin p-5 text-center">
+        <i class="bi bi-inbox fs-1 d-block mb-3 text-muted"></i>
+        <h5 class="fw-bold mb-2">Henüz mesaj bulunmuyor</h5>
+        <p class="text-muted mb-0">İletişim formundan gönderilen mesajlar burada görüntülenecektir.</p>
+    </div>
+}

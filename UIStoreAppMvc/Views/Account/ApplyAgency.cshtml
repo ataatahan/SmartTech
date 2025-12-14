@@ -1,0 +1,77 @@
+@model UIStoreAppMvc.Models.AgencyApplicationViewModel
+@{
+    ViewData["Title"] = "Ajans Baþvurusu";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <i class="bi bi-diagram-3-fill text-warning" style="font-size:3rem"></i>
+                <h2 class="fw-bold mt-3">Ajans Baþvurusu</h2>
+                <p class="text-muted">Aþaðýdaki bilgileri doldurup gerekli belgeyi yükleyerek baþvurunuzu iletebilirsiniz. Baþvurunuz admin incelemesine gönderilir.</p>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <form asp-action="ApplyAgency" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="CompanyName" class="form-label"></label>
+                            <input asp-for="CompanyName" class="form-control" />
+                            <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TaxNumber" class="form-label"></label>
+                                <input asp-for="TaxNumber" class="form-control" />
+                                <span asp-validation-for="TaxNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Website" class="form-label"></label>
+                                <input asp-for="Website" class="form-control" placeholder="https://" />
+                                <span asp-validation-for="Website" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ContactEmail" class="form-label"></label>
+                                <input asp-for="ContactEmail" class="form-control" />
+                                <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ContactPhone" class="form-label"></label>
+                                <input asp-for="ContactPhone" class="form-control" />
+                                <span asp-validation-for="ContactPhone" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Document" class="form-label"></label>
+                            <input asp-for="Document" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                            <span asp-validation-for="Document" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="bi bi-send me-2"></i>Baþvuruyu Gönder
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <a href="@Url.Action("Welcome","Account")" class="text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>Geri Dön
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

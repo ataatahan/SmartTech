@@ -1,0 +1,41 @@
+@using Application.DTOs.CategoryDTOs
+@model List<CategoryDto>
+
+@{
+    // Kategori isimlerine göre ikon ve renk eşleştirmesi
+    var categoryConfig = new Dictionary<string, (string Icon, string Color)>
+    {
+        ["Akıllı Aydınlatma"] = ("fa-lightbulb", "#f59e0b"),
+        ["Güvenlik & Kamera"] = ("fa-shield-halved", "#ef4444"),
+        ["Akıllı Priz & Enerji"] = ("fa-plug", "#10b981"),
+        ["Termostat & Isıtma"] = ("fa-thermometer-half", "#f97316")
+    };
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="featured-categories-content">
+        <span class="featured-label">
+            <i class="fa-solid fa-star"></i>
+            Öne Çıkan Akıllı Ev Çözümleri:
+        </span>
+        <div class="category-pills-wrapper">
+            @foreach (var category in Model)
+            {
+                var config = categoryConfig.ContainsKey(category.Name) 
+                    ? categoryConfig[category.Name] 
+                    : ("fa-tag", "#64748b");
+                var (icon, color) = config;
+                
+                <a asp-controller="Product" 
+                   asp-action="List" 
+                   asp-route-CategoryId="@category.Id"
+                   class="category-pill-modern" 
+                   title="@category.Name">
+                    <i class="fa-solid @icon"></i>
+                    <span>@category.Name</span>
+                </a>
+            }
+        </div>
+    </div>
+}

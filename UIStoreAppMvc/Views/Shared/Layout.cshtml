@@ -1,0 +1,294 @@
+@{
+    Layout = null;
+    var title = ViewBag.Title ?? "Ana Sayfa";
+    var cartCount = ViewBag.CartItemCount ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Smart Tech</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebApplication1.styles.css" asp-append-version="true" />
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <!-- Modern Top Bar -->
+    <div class="top-bar-modern">
+        <div class="container">
+            <div class="top-bar-content">
+                <div class="top-bar-left">
+                    <div class="top-bar-item">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>750 TL üzeri akıllı ev setlerinde ücretsiz kargo</span>
+                    </div>
+                    <div class="top-bar-divider"></div>
+                    <div class="top-bar-item d-none d-md-flex">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>Akıllı ev danışma hattı: <strong>+90 (212) 000 00 00</strong></span>
+                    </div>
+                </div>
+                <div class="top-bar-right">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="user-menu">
+                            @await Component.InvokeAsync("UserName")
+                            <a href="@Url.Action("Orders","Account")" class="top-bar-link d-none d-sm-inline">
+                                <i class="fa-solid fa-box-archive"></i>
+                                <span>Siparişlerim</span>
+                            </a>
+                            @if (User.IsInRole("CorporateCustomer"))
+                            {
+                                <a href="@Url.Action("Orders","Account")" class="top-bar-link d-none d-sm-inline">
+                                    <i class="fa-solid fa-building"></i>
+                                    <span>Kurumsal Hesap</span>
+                                </a>
+                            }
+                            @if (User.Identity != null && User.Identity.IsAuthenticated && User.Identity.Name == "Admin")
+                            {
+                                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="top-bar-link admin-link d-none d-sm-inline">
+                                    <i class="bi bi-speedometer2"></i>
+                                    <span>Admin Paneli</span>
+                                </a>
+                            }
+                            <a asp-controller="Account" asp-action="Logout" class="top-bar-link">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                <span class="d-none d-sm-inline">Çıkış Yap</span>
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="auth-buttons-modern">
+                            <a asp-controller="Account" asp-action="Login" class="btn-auth-modern btn-login-modern">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                <span class="d-none d-lg-inline">Giriş Yap</span>
+                                <span class="d-lg-none">Giriş</span>
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" class="btn-auth-modern btn-register-modern">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span class="d-none d-lg-inline">Kayıt Ol</span>
+                                <span class="d-lg-none">Kayıt</span>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Header -->
+    <header class="header-modern">
+        <div class="container">
+            <div class="header-main">
+                <!-- Logo -->
+                <a class="logo-modern" href="@Url.Action("Index","Home")">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">Smart Tech</span>
+                        <span class="logo-subtitle">Akıllı Ev Çözümleri</span>
+                    </div>
+                </a>
+
+                <!-- Search Bar -->
+                <div class="search-modern">
+                    @using (Html.BeginForm("Search", "Product", FormMethod.Get, new { @class = "search-form", role = "search" }))
+                    {
+                        <div class="search-input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input name="q" class="search-input" type="search" placeholder="Akıllı ampul, kamera, priz ara..." aria-label="Search">
+                            <button class="search-button" type="submit">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span class="d-none d-md-inline">Ara</span>
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                <!-- Right Actions -->
+                <div class="header-actions">
+                    <!-- Cart -->
+                    <a href="@Url.Action("Index","Cart")" class="cart-button-modern">
+                        <div class="cart-icon-wrapper">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            @if (cartCount > 0)
+                            {
+                                <span class="cart-badge">@cartCount</span>
+                            }
+                        </div>
+                        <span class="cart-text d-none d-lg-inline">Sepet</span>
+                    </a>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button class="mobile-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="navbar-modern collapse navbar-collapse" id="mainNavbar">
+                <ul class="nav-menu">
+                    <li class="nav-item-modern">
+                        <a class="nav-link-modern @((ViewContext.RouteData.Values["controller"]?.ToString()=="Home" ? "active" : ""))" href="@Url.Action("Index","Home")">
+                            <i class="fa-solid fa-house"></i>
+                            <span>Ana Sayfa</span>
+                        </a>
+                    </li>
+                    <li class="nav-item-modern">
+                        <a class="nav-link-modern @((ViewContext.RouteData.Values["controller"]?.ToString()=="Product" && string.IsNullOrEmpty(Context.Request.Query["categoryId"].ToString()) ? "active" : ""))" href="@Url.Action("List","Product")">
+                            <i class="fa-solid fa-grid-2"></i>
+                            <span>Tüm Ürünler</span>
+                        </a>
+                    </li>
+                    <li class="nav-item-modern dropdown">
+                        <a class="nav-link-modern dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-bars"></i>
+                            <span>Kategoriler</span>
+                            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                        </a>
+                        @await Component.InvokeAsync("CategoriesMenu")
+                    </li>
+                    <li class="nav-item-modern">
+                        <a class="nav-link-modern" href="@Url.Action("Campaigns","Home")">
+                            <i class="fa-solid fa-tags"></i>
+                            <span>Akıllı Ev Kampanyaları</span>
+                        </a>
+                    </li>
+                    <li class="nav-item-modern">
+                        <a class="nav-link-modern" href="@Url.Action("Contact","Home")">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>İletişim</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Sayfa içerik alanı -->
+    <main class="main-content py-4">
+        <div class="container">
+            <!-- Breadcrumb için section (opsiyonel) -->
+            @RenderSection("Breadcrumb", required: false)
+
+            <!-- Genel mesajlar (TempData) -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-regular fa-circle-check me-1"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa-regular fa-circle-xmark me-1"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-modern">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column footer-brand">
+                    <div class="footer-logo">
+                        <div class="footer-logo-icon">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <span class="footer-logo-text">Smart Tech</span>
+                    </div>
+                    <p class="footer-description">
+                        Smart Tech, akıllı ampullerden güvenlik kameralarına kadar tüm akıllı ev ekosistemini tek bir çatı altında sunan modern bir teknoloji mağazasıdır.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Twitter">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-column">
+                    <h6 class="footer-title">Kurumsal</h6>
+                    <ul class="footer-links">
+                        <li><a href="@Url.Action("About","Home")">Hakkımızda</a></li>
+                        <li><a href="@Url.Action("Contact","Home")">İletişim</a></li>
+                        <li><a href="@Url.Action("Privacy","Home")">Gizlilik Politikası</a></li>
+                        <li><a href="@Url.Action("Kvkk","Home")">KVKK</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h6 class="footer-title">Müşteri Hizmetleri</h6>
+                    <ul class="footer-links">
+                        <li><a href="@Url.Action("Faq","Home")">Sıkça Sorulan Sorular</a></li>
+                        <li><a href="@Url.Action("ReturnPolicy","Home")">İade ve Değişim</a></li>
+                        <li><a href="@Url.Action("Cargo","Home")">Kargo & Teslimat</a></li>
+                        <li><a href="@Url.Action("Support","Home")">Destek Talebi Oluştur</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column footer-newsletter">
+                    <h6 class="footer-title">Akıllı Ev Bülteni</h6>
+                    <p class="footer-newsletter-text">
+                        Yeni akıllı ev ürünleri ve otomasyon çözümlerinden haberdar olmak için e-posta adresinizi bırakın.
+                    </p>
+                    <form class="footer-newsletter-form">
+                        <div class="newsletter-input-wrapper">
+                            <input type="email" class="newsletter-input" placeholder="E-posta adresiniz" required />
+                            <button class="newsletter-button" type="submit">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Kaydol</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <div class="footer-bottom">
+                <span class="footer-copyright">
+                    © @DateTime.Now.Year Smart Tech. Tüm hakları saklıdır.
+                </span>
+                <div class="footer-security">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Güvenli Ödeme Altyapısı & Akıllı Cihaz Güvenliği</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast container (örneğin sepete ekleme bildirimleri için) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        @RenderSection("Toasts", required: false)
+    </div>
+
+    <!-- JS -->
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

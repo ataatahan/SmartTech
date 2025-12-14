@@ -1,0 +1,198 @@
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+@section Styles{
+    <style>
+        .contact-hero {
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .contact-card {
+            border: 2px solid #e9ecef;
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            height: 100%;
+            background: white;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #0d6efd;
+        }
+
+        .contact-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin: 0 auto 1rem;
+        }
+
+        .contact-form {
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+    </style>
+}
+
+<div class="contact-hero">
+    <h1 class="display-4 fw-bold mb-3">İletişim</h1>
+    <p class="lead mb-0">Sorularınız, önerileriniz veya destek talepleriniz için bizimle iletişime geçin</p>
+</div>
+
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="contact-card text-center">
+                <div class="contact-icon">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Adres</h5>
+                <p class="text-muted mb-0">
+                    Smart Tech A.Ş.<br>
+                    Teknoloji Mahallesi<br>
+                    Akıllı Ev Sokak No: 123<br>
+                    34000 İstanbul, Türkiye
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="contact-card text-center">
+                <div class="contact-icon">
+                    <i class="bi bi-telephone-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Telefon</h5>
+                <p class="text-muted mb-2">
+                    <strong>Müşteri Hizmetleri:</strong><br>
+                    <a href="tel:+902120000000" class="text-decoration-none">+90 (212) 000 00 00</a>
+                </p>
+                <p class="text-muted mb-0">
+                    <strong>Teknik Destek:</strong><br>
+                    <a href="tel:+902120000001" class="text-decoration-none">+90 (212) 000 00 01</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="contact-card text-center">
+                <div class="contact-icon">
+                    <i class="bi bi-envelope-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-3">E-posta</h5>
+                <p class="text-muted mb-2">
+                    <strong>Genel:</strong><br>
+                    <a href="mailto:info@smarttech.com" class="text-decoration-none">info@smarttech.com</a>
+                </p>
+                <p class="text-muted mb-0">
+                    <strong>Destek:</strong><br>
+                    <a href="mailto:destek@smarttech.com" class="text-decoration-none">destek@smarttech.com</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="contact-form">
+                <h3 class="fw-bold mb-4 text-center">Bize Mesaj Gönderin</h3>
+                <form asp-action="Contact" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Adınız Soyadınız</label>
+                            <input type="text" name="name" class="form-control" required placeholder="Adınız ve soyadınız" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">E-posta Adresiniz</label>
+                            <input type="email" name="email" class="form-control" required placeholder="ornek@email.com" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Konu</label>
+                        <input type="text" name="subject" class="form-control" required placeholder="Mesajınızın konusu" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Mesajınız</label>
+                        <textarea name="message" class="form-control" rows="6" required placeholder="Mesajınızı buraya yazın..."></textarea>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-send-fill me-2"></i>Mesajı Gönder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-4 text-center">Çalışma Saatleri</h4>
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <h6 class="fw-bold text-primary">Pazartesi - Cuma</h6>
+                            <p class="text-muted mb-0">09:00 - 18:00</p>
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <h6 class="fw-bold text-primary">Cumartesi</h6>
+                            <p class="text-muted mb-0">10:00 - 16:00</p>
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <h6 class="fw-bold text-primary">Pazar</h6>
+                            <p class="text-muted mb-0">Kapalı</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="fw-bold text-primary">Acil Durum</h6>
+                            <p class="text-muted mb-0">7/24 Destek Hattı</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                <h5 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Bilgi</h5>
+                <p class="mb-0">
+                    Mesajlarınız en geç 24 saat içinde yanıtlanmaktadır. Acil durumlar için telefon numaramızdan bize ulaşabilirsiniz.
+                    Kurumsal müşterilerimiz için özel destek hattımız mevcuttur.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

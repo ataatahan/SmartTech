@@ -1,0 +1,202 @@
+@model UIStoreAppMvc.Models.CorporatePaymentViewModel
+@{
+    ViewData["Title"] = "Kurumsal Müþteri Ol";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Baþlýk ve Bilgi -->
+            <div class="text-center mb-4">
+                <i class="bi bi-building text-info" style="font-size: 3rem;"></i>
+                <h2 class="fw-bold mt-3">Kurumsal Müþteri Ol</h2>
+                <p class="text-muted">Sadece <strong class="text-success">100 TL</strong> ödeyerek kurumsal müþteri avantajlarýndan yararlanýn!</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Avantajlar Kartý -->
+                <div class="col-md-5">
+                    <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="card-body text-white">
+                            <h5 class="card-title mb-4">
+                                <i class="bi bi-gift me-2"></i>Kurumsal Avantajlar
+                            </h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                                    <strong>%15 Ýndirim</strong> tüm ürünlerde
+                                </li>
+                                <li class="mb-3">
+                                    <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                                    <strong>Ücretsiz Kargo</strong> tüm sipariþlerde
+                                </li>
+                                <li class="mb-3">
+                                    <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                                    <strong>Toplu Alým</strong> fýrsatlarý
+                                </li>
+                                <li class="mb-3">
+                                    <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                                    <strong>Öncelikli</strong> müþteri desteði
+                                </li>
+                                <li class="mb-3">
+                                    <i class="bi bi-check-circle-fill text-warning me-2"></i>
+                                    <strong>Fatura</strong> kesim kolaylýðý
+                                </li>
+                            </ul>
+                            <hr class="border-light">
+                            <div class="text-center">
+                                <span class="badge bg-warning text-dark fs-5 px-4 py-2">
+                                    Tek Seferlik: 100 TL
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ödeme Formu -->
+                <div class="col-md-7">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0">
+                                <i class="bi bi-credit-card me-2 text-primary"></i>Ödeme Bilgileri
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="ApplyCorporate" method="post">
+                                @Html.AntiForgeryToken()
+                                
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                                <!-- Kart Görseli -->
+                                <div class="credit-card-preview mb-4 p-3 rounded-3 text-white" 
+                                     style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 180px;">
+                                    <div class="d-flex justify-content-between align-items-start mb-4">
+                                        <i class="bi bi-cpu fs-2"></i>
+                                        <i class="bi bi-wifi fs-3" style="transform: rotate(90deg);"></i>
+                                    </div>
+                                    <div class="card-number-display mb-3 fs-5 font-monospace" id="cardNumberDisplay">
+                                        •••• •••• •••• ••••
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <small class="text-muted">Kart Sahibi</small>
+                                            <div id="cardHolderDisplay" class="text-uppercase">AD SOYAD</div>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted">SKT</small>
+                                            <div id="expiryDisplay">••/••</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Kart Sahibi -->
+                                <div class="mb-3">
+                                    <label asp-for="CardHolderName" class="form-label">
+                                        <i class="bi bi-person me-1"></i>@Html.DisplayNameFor(m => m.CardHolderName)
+                                    </label>
+                                    <input asp-for="CardHolderName" class="form-control" placeholder="Ad Soyad" 
+                                           id="cardHolderInput" autocomplete="off" />
+                                    <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                                </div>
+
+                                <!-- Kart Numarasý -->
+                                <div class="mb-3">
+                                    <label asp-for="CardNumber" class="form-label">
+                                        <i class="bi bi-credit-card-2-front me-1"></i>@Html.DisplayNameFor(m => m.CardNumber)
+                                    </label>
+                                    <input asp-for="CardNumber" class="form-control" placeholder="1234 5678 9012 3456" 
+                                           id="cardNumberInput" maxlength="19" autocomplete="off" />
+                                    <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row">
+                                    <!-- Son Kullanma Tarihi -->
+                                    <div class="col-6 mb-3">
+                                        <label asp-for="ExpiryDate" class="form-label">
+                                            <i class="bi bi-calendar me-1"></i>@Html.DisplayNameFor(m => m.ExpiryDate)
+                                        </label>
+                                        <input asp-for="ExpiryDate" class="form-control" placeholder="AA/YY" 
+                                               id="expiryInput" maxlength="5" autocomplete="off" />
+                                        <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                                    </div>
+
+                                    <!-- CVV -->
+                                    <div class="col-6 mb-3">
+                                        <label asp-for="Cvv" class="form-label">
+                                            <i class="bi bi-lock me-1"></i>@Html.DisplayNameFor(m => m.Cvv)
+                                        </label>
+                                        <input asp-for="Cvv" class="form-control" placeholder="123" type="password"
+                                               id="cvvInput" maxlength="4" autocomplete="off" />
+                                        <span asp-validation-for="Cvv" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Tutar -->
+                                <div class="bg-light rounded p-3 mb-4">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted">Ödenecek Tutar:</span>
+                                        <span class="fs-4 fw-bold text-success">?@Model.Amount.ToString("N2")</span>
+                                    </div>
+                                </div>
+
+                                <!-- Ödeme Butonu -->
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="bi bi-shield-check me-2"></i>Güvenli Ödeme Yap
+                                </button>
+
+                                <div class="text-center mt-3">
+                                    <small class="text-muted">
+                                        <i class="bi bi-lock-fill me-1"></i>256-bit SSL ile korunmaktadýr
+                                    </small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Geri Dön Linki -->
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("Welcome", "Account")" class="text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i>Geri Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Kart numarasý formatlama ve canlý önizleme
+        document.getElementById('cardNumberInput').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || '';
+            e.target.value = formattedValue;
+            
+            // Önizleme güncelle
+            let display = formattedValue || '•••• •••• •••• ••••';
+            while (display.replace(/\s/g, '').length < 16) {
+                display += '•';
+            }
+            document.getElementById('cardNumberDisplay').textContent = display.match(/.{1,4}/g)?.join(' ') || '•••• •••• •••• ••••';
+        });
+
+        // Kart sahibi canlý önizleme
+        document.getElementById('cardHolderInput').addEventListener('input', function (e) {
+            let display = e.target.value.toUpperCase() || 'AD SOYAD';
+            document.getElementById('cardHolderDisplay').textContent = display;
+        });
+
+        // Son kullanma tarihi formatlama ve önizleme
+        document.getElementById('expiryInput').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+            
+            document.getElementById('expiryDisplay').textContent = value || '••/••';
+        });
+    </script>
+}

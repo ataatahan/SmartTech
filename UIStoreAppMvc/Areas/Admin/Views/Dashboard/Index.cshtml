@@ -1,0 +1,525 @@
+@model IEnumerable<Application.DTOs.OrderDTOs.OrderDto>
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+@section Styles {
+    <style>
+        .dashboard-header {
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #2563eb;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            color: #10b981;
+        }
+
+        .stat-icon-info {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            color: #2563eb;
+        }
+
+        .stat-icon-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+            color: #f59e0b;
+        }
+
+        .stat-icon-danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+            color: #ef4444;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+}
+
+<section class="py-4">
+    <div class="container-fluid">
+        <div class="dashboard-header">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h2 class="mb-2 fw-bold">Yönetim Paneli</h2>
+                    <p class="mb-0 opacity-90">Hoş geldiniz, <strong>@User.Identity?.Name ?? "yönetici"</strong></p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-light" href="/" title="Siteyi Görüntüle">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Siteyi Gör
+                    </a>
+                    <a class="btn btn-light" href="/Admin/Product/Create">
+                        <i class="bi bi-plus-lg me-1"></i> Yeni Ürün
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-success">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div class="stat-number">@((int?)ViewBag.TotalOrders ?? 0)</div>
+                    <div class="stat-label">Toplam Sipariş</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-info">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div class="stat-number">@((int?)ViewBag.TotalCustomers ?? 0)</div>
+                    <div class="stat-label">Kayıtlı Müşteri</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-warning">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="stat-number">@((int?)ViewBag.TotalProducts ?? 0)</div>
+                    <div class="stat-label">Toplam Ürün</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-danger">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div class="stat-number">
+                        @{
+                            decimal todayRevenue = ViewBag.TodayRevenue ?? 0m;
+                        }
+                        @todayRevenue.ToString("C0")
+                    </div>
+                    <div class="stat-label">Bugünkü Ciro</div>
+                    <div class="small text-muted mt-2">Bugünkü sipariş: @((int?)ViewBag.TodayOrders ?? 0)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafikler -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card card-admin p-4">
+                    <h5 class="fw-bold mb-3">Aylık Satış Grafiği</h5>
+                    <canvas id="monthlySalesChart" height="80"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card card-admin p-4">
+                    <h5 class="fw-bold mb-3">Sipariş Durumları</h5>
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card card-admin p-4">
+                    <h5 class="fw-bold mb-3">Son 7 Günün Siparişleri</h5>
+                    <canvas id="dailyOrdersChart" height="100"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card card-admin p-4">
+                    <h5 class="fw-bold mb-3">Kategori Bazında Ürün Sayıları</h5>
+                    <canvas id="categoryProductsChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card card-admin p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0 fw-bold">Son Siparişler</h5>
+                        <a href="/Admin/Order/Index" class="btn btn-sm btn-outline-primary">
+                            Tümünü Gör <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        @if (Model == null || !Model.Any())
+                        {
+                            <div class="py-5 text-center text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Henüz sipariş bulunmuyor.
+                            </div>
+                        }
+                        else
+                        {
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Müşteri</th>
+                                        <th class="text-end">Tutar</th>
+                                        <th>Durum</th>
+                                        <th class="text-end">Tarih</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model)
+                                    {
+                                        var badgeClass = order.Status switch
+                                        {
+                                            "Paid" => "bg-success",
+                                            "Pending" => "bg-warning text-dark",
+                                            "Cancelled" => "bg-danger",
+                                            "Shipped" => "bg-info text-dark",
+                                            "Delivered" => "bg-primary",
+                                            _ => "bg-secondary"
+                                        };
+                                        <tr>
+                                            <td class="fw-bold">#@order.Id</td>
+                                            <td>@(order.CustomerFullName ?? "-")</td>
+                                            <td class="text-end fw-semibold">@order.TotalPrice.ToString("C2")</td>
+                                            <td>
+                                                <span class="badge @badgeClass">
+                                                    @order.Status
+                                                </span>
+                                            </td>
+                                            <td class="text-end small text-muted">@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card card-admin p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Hızlı İşlemler</h5>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-outline-primary" href="/Admin/Order/Index">
+                            <i class="bi bi-receipt me-2"></i> Siparişleri Yönet
+                        </a>
+                        <a class="btn btn-outline-primary" href="/Admin/Category/Index">
+                            <i class="bi bi-tags me-2"></i> Kategorileri Yönet
+                        </a>
+                        <a class="btn btn-outline-primary" href="/Admin/User/Index">
+                            <i class="bi bi-people me-2"></i> Kullanıcıları Yönet
+                        </a>
+                        <a class="btn btn-outline-primary" href="/Admin/Product/Index">
+                            <i class="bi bi-box-seam me-2"></i> Ürünleri Yönet
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card card-admin p-4" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%); border-color: #f59e0b;">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="stat-icon stat-icon-warning me-3" style="margin-bottom: 0;">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">Ajans Başvuruları</h5>
+                            <div class="small text-muted">Başvuruları inceleyin</div>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-3">Ajans başvurularını inceleyin ve onaylayın.</p>
+                    <a class="btn btn-warning w-100 fw-semibold" href="/Admin/Agency/AgencyApplications">
+                        <i class="bi bi-file-earmark-check me-2"></i>Başvuruları İncele
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Aylık Satış Grafiği
+        const monthlySalesCtx = document.getElementById('monthlySalesChart');
+        if (monthlySalesCtx) {
+            new Chart(monthlySalesCtx, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(ViewBag.MonthlyLabels)),
+                    datasets: [{
+                        label: 'Satış (₺)',
+                        data: @Html.Raw(Json.Serialize(ViewBag.MonthlySales)),
+                        borderColor: 'rgb(37, 99, 235)',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: 'rgb(37, 99, 235)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Satış: ' + new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(value);
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Sipariş Durumları Grafiği
+        const orderStatusCtx = document.getElementById('orderStatusChart');
+        if (orderStatusCtx) {
+            const statusData = @Html.Raw(Json.Serialize(ViewBag.StatusCounts));
+            const statusLabels = statusData.map(s => {
+                const statusNames = {
+                    'Pending': 'Hazırlanıyor',
+                    'Paid': 'Ödendi',
+                    'Shipped': 'Kargoda',
+                    'Delivered': 'Teslim Edildi',
+                    'Cancelled': 'İptal Edildi'
+                };
+                return statusNames[s.status] || s.status;
+            });
+            const statusCounts = statusData.map(s => s.count);
+            const statusColors = {
+                'Pending': 'rgba(245, 158, 11, 0.8)',
+                'Paid': 'rgba(16, 185, 129, 0.8)',
+                'Shipped': 'rgba(6, 182, 212, 0.8)',
+                'Delivered': 'rgba(37, 99, 235, 0.8)',
+                'Cancelled': 'rgba(239, 68, 68, 0.8)'
+            };
+            const backgroundColors = statusData.map(s => statusColors[s.status] || 'rgba(100, 116, 139, 0.8)');
+
+            new Chart(orderStatusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusCounts,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Son 7 Günün Siparişleri
+        const dailyOrdersCtx = document.getElementById('dailyOrdersChart');
+        if (dailyOrdersCtx) {
+            new Chart(dailyOrdersCtx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(ViewBag.DailyLabels)),
+                    datasets: [{
+                        label: 'Sipariş Sayısı',
+                        data: @Html.Raw(Json.Serialize(ViewBag.DailyOrders)),
+                        backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                        borderColor: 'rgb(37, 99, 235)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Sipariş: ' + context.parsed.y + ' adet';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Kategori Bazında Ürün Sayıları
+        const categoryProductsCtx = document.getElementById('categoryProductsChart');
+        if (categoryProductsCtx) {
+            new Chart(categoryProductsCtx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(ViewBag.CategoryNames)),
+                    datasets: [{
+                        label: 'Ürün Sayısı',
+                        data: @Html.Raw(Json.Serialize(ViewBag.CategoryProductCounts)),
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.8)',
+                            'rgba(6, 182, 212, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(139, 92, 246, 0.8)',
+                            'rgba(236, 72, 153, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(37, 99, 235)',
+                            'rgb(6, 182, 212)',
+                            'rgb(16, 185, 129)',
+                            'rgb(245, 158, 11)',
+                            'rgb(239, 68, 68)',
+                            'rgb(139, 92, 246)',
+                            'rgb(236, 72, 153)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Ürün: ' + context.parsed.x + ' adet';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

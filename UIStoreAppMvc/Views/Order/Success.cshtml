@@ -1,0 +1,51 @@
+@model UIStoreAppMvc.Models.OrderSuccessViewModel
+
+@{
+    ViewData["Title"] = "Sipariþ Alýndý";
+    var isAgency = (ViewData["IsAgency"] as bool?) ?? false;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg text-center">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <div class="rounded-circle bg-success d-inline-flex align-items-center justify-content-center" style="width:100px;height:100px;">
+                            <i class="bi bi-check-lg text-white" style="font-size:2.5rem"></i>
+                        </div>
+                    </div>
+
+                    <h2 class="fw-bold text-success mb-2">Sipariþiniz Alýndý!</h2>
+                    <p class="lead text-muted mb-4">Sipariþ numaranýz <strong>@Model.OrderNumber</strong>. Toplam ödeme <strong>@Model.Total</strong>.</p>
+
+                    @if (isAgency)
+                    {
+                        <div class="alert alert-info">
+                            <h5 class="mb-1">Ajans Müþteri Bilgilendirmesi</h5>
+                            <p class="mb-0">Tebrikler! Ajans üyesisiniz — sipariþinizde %30 indirim ve ücretsiz kargo uygulandý. Ajanslara özel fiyat listesi, API eriþimi ve toptan satýþ detaylarý e-posta ile gönderilecektir. Müþteri yöneticiniz en kýsa sürede sizinle iletiþime geçecektir.</p>
+                        </div>
+                    }
+                    else if (Model.IsCorporate)
+                    {
+                        <div class="alert alert-info">
+                            <h5 class="mb-1">Kurumsal Müþteri Bilgilendirmesi</h5>
+                            <p class="mb-0">Kurumsal üyeliðiniz sayesinde %15 indirim ve ücretsiz kargo uygulandý. Fatura ve özel teklifler kýsa süre içinde e-posta adresinize gönderilecektir.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary">
+                            <p class="mb-0">Sipariþiniz iþleme alýndý. En kýsa sürede kargoya verilecektir.</p>
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a href="/Product/Index" class="btn btn-primary me-2">Alýþveriþe Devam Et</a>
+                        <a href="/Account/Orders" class="btn btn-outline-primary">Sipariþlerim</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

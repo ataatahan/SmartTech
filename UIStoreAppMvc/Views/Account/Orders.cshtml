@@ -1,0 +1,163 @@
+@model IEnumerable<Application.DTOs.OrderDTOs.OrderDto>
+@{
+    ViewData["Title"] = "Siparişlerim";
+    Layout = "~/Views/Shared/Layout.cshtml";
+}
+
+@section Styles{
+    <style>
+        .orders-hero {
+            background: radial-gradient(circle at top left, #d7ecff 0, #fff 40%, #f4f6fb 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .empty-order-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            box-shadow: 0 8px 24px rgba(13, 110, 253, 0.15);
+        }
+
+        .empty-order-icon i {
+            color: #0d6efd;
+            opacity: 0.8;
+        }
+
+        .orders-section-title {
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .orders-section-subtitle {
+            font-size: 0.95rem;
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+    </style>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="orders-section-title mb-1">
+            <i class="fa-solid fa-box-archive me-2 text-primary"></i>Siparişlerim
+        </h2>
+        <p class="orders-section-subtitle">Tüm siparişlerinizi buradan görüntüleyebilirsiniz</p>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="orders-hero">
+        <div class="text-center">
+            <div class="empty-order-icon">
+                <i class="fa-solid fa-box-open fa-4x"></i>
+            </div>
+            <h3 class="fw-bold mb-3" style="color: #1e293b;">Henüz siparişiniz yok</h3>
+            <p class="text-muted mb-4 mx-auto" style="max-width: 500px; line-height: 1.7;">
+                Akıllı ev ürünlerimizi keşfedin ve ilk siparişinizi verin!<br>
+                Akıllı ampullerden güvenlik kameralarına kadar geniş ürün yelpazemizden faydalanın.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+                <a asp-controller="Product" asp-action="List" class="btn btn-primary btn-lg px-4 py-3 shadow-sm" style="border-radius: 0.75rem; font-weight: 600;">
+                    <i class="fa-solid fa-store me-2"></i>Alışverişe Başla
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-lg px-4 py-3" style="border-radius: 0.75rem; font-weight: 600;">
+                    <i class="fa-solid fa-house me-2"></i>Ana Sayfaya Dön
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fa-solid fa-list me-2 text-primary"></i>Toplam @Model.Count() Sipariş
+                </h5>
+                <a asp-controller="Product" asp-action="List" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-plus me-1"></i>Yeni Sipariş Ver
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Sipariş Numarası</th>
+                            <th>Tarih</th>
+                            <th>Adres</th>
+                            <th class="text-end">Toplam</th>
+                            <th>Durum</th>
+                            <th class="text-end pe-4">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.OrderByDescending(o => o.OrderDate))
+                        {
+                            var statusClass = order.Status switch
+                            {
+                                "Paid" => "bg-success",
+                                "Pending" => "bg-warning text-dark",
+                                "Cancelled" => "bg-danger",
+                                "Shipped" => "bg-info",
+                                "Delivered" => "bg-primary",
+                                _ => "bg-secondary"
+                            };
+
+                            var statusText = order.Status switch
+                            {
+                                "Paid" => "Ödendi",
+                                "Pending" => "Hazırlanıyor",
+                                "Cancelled" => "İptal Edildi",
+                                "Shipped" => "Kargoda",
+                                "Delivered" => "Teslim Edildi",
+                                _ => order.Status
+                            };
+
+                            <tr>
+                                <td class="ps-4">
+                                    <strong class="text-primary">@order.OrderNumber</strong>
+                                </td>
+                                <td>
+                                    <small class="text-muted">@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</small>
+                                </td>
+                                <td>
+                                    <small class="text-muted">@(order.AddressSummary ?? "-")</small>
+                                </td>
+                                <td class="text-end">
+                                    <strong class="text-dark">@order.TotalPrice.ToString("C2")</strong>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill @statusClass px-3 py-2">@statusText</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-controller="Order" asp-action="MyOrderDetails" asp-route-id="@order.Id" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-eye me-1"></i>Detay
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a asp-controller="Product" asp-action="List" class="btn btn-primary btn-lg px-4" style="border-radius: 0.75rem; font-weight: 600;">
+            <i class="fa-solid fa-plus me-2"></i>Yeni Sipariş Ver
+        </a>
+    </div>
+}

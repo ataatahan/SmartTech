@@ -1,0 +1,397 @@
+@model UIStoreAppMvc.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<style>
+    :root {
+        --smart-tech-primary: #2563eb;
+        --smart-tech-primary-dark: #1e40af;
+        --smart-tech-secondary: #06b6d4;
+        --smart-tech-accent: #f59e0b;
+        --smart-tech-dark: #0f172a;
+        --smart-tech-light: #f8fafc;
+        --smart-tech-gray: #64748b;
+        --smart-tech-border: #e2e8f0;
+    }
+
+    .profile-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .profile-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--smart-tech-dark);
+        margin: 0;
+    }
+
+    .profile-header i {
+        color: var(--smart-tech-primary);
+        font-size: 2rem;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--smart-tech-border);
+    }
+
+    .profile-card-header i {
+        color: var(--smart-tech-primary);
+        font-size: 1.5rem;
+    }
+
+    .profile-card-header h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--smart-tech-dark);
+        margin: 0;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--smart-tech-border);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: var(--smart-tech-gray);
+        font-size: 0.95rem;
+    }
+
+    .info-value {
+        color: var(--smart-tech-dark);
+        font-size: 0.95rem;
+    }
+
+    .info-value-input {
+        flex: 1;
+        max-width: 300px;
+        margin-left: 1rem;
+    }
+
+    .badge-role {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .badge-customer {
+        background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+        color: white;
+    }
+
+    .badge-corporate {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-agency {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-admin {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-action {
+        background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        color: white;
+    }
+
+    .btn-secondary-action {
+        background: white;
+        border: 2px solid var(--smart-tech-primary);
+        color: var(--smart-tech-primary);
+        padding: 0.5rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary-action:hover {
+        background: var(--smart-tech-primary);
+        color: white;
+    }
+
+    .membership-banner {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .membership-banner i {
+        font-size: 2rem;
+        color: var(--smart-tech-primary);
+    }
+
+    .membership-banner-text {
+        flex: 1;
+        color: #1e40af;
+        font-weight: 500;
+    }
+
+    .quick-access-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .quick-access-btn {
+        background: white;
+        border: 2px solid var(--smart-tech-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        text-decoration: none;
+        color: var(--smart-tech-dark);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .quick-access-btn:hover {
+        border-color: var(--smart-tech-primary);
+        color: var(--smart-tech-primary);
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+
+    .quick-access-btn i {
+        font-size: 2rem;
+        color: var(--smart-tech-primary);
+    }
+
+    .quick-access-btn span {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        border-color: var(--smart-tech-primary);
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+    }
+
+    .form-control:disabled {
+        background-color: #f1f5f9;
+        opacity: 0.7;
+    }
+
+    @@media (max-width: 768px) {
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .info-value-input {
+            max-width: 100%;
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .quick-access-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="profile-container">
+    <div class="profile-header">
+        <i class="bi bi-person-circle"></i>
+        <h1>Profilim</h1>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@errorMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Kişisel Bilgiler -->
+    <div class="profile-card">
+        <div class="profile-card-header">
+            <i class="bi bi-person-fill"></i>
+            <h3>Kişisel Bilgiler</h3>
+        </div>
+
+        <form asp-action="Profile" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="info-row">
+                <span class="info-label">Ad Soyad</span>
+                <div class="d-flex align-items-center gap-2" style="flex: 1; max-width: 300px; margin-left: auto;">
+                    <input asp-for="FullName" class="form-control" />
+                    <button type="submit" class="btn btn-action btn-sm">
+                        <i class="bi bi-save me-1"></i>Kaydet
+                    </button>
+                </div>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Telefon</span>
+                <div class="d-flex align-items-center gap-2" style="flex: 1; max-width: 300px; margin-left: auto;">
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="+90..." />
+                    <button type="submit" class="btn btn-action btn-sm">
+                        <i class="bi bi-save me-1"></i>Kaydet
+                    </button>
+                </div>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Kayıt Tarihi</span>
+                <span class="info-value">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm:ss")</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="info-value">@Model.Email</span>
+                    <button type="button" class="btn btn-secondary-action btn-sm" disabled>
+                        <i class="bi bi-envelope me-1"></i>E-posta Değiştir
+                    </button>
+                </div>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Üyelik Tipi</span>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.Roles != null && Model.Roles.Any())
+                    {
+                        @foreach (var role in Model.Roles)
+                        {
+                            <span class="badge badge-role @(
+                                role == "Admin" ? "badge-admin" :
+                                role == "CorporateCustomer" ? "badge-corporate" :
+                                role == "Agency" ? "badge-agency" :
+                                "badge-customer")">
+                                @role
+                            </span>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <button type="button" class="btn btn-secondary-action">
+                    <i class="bi bi-shield-lock me-1"></i>Şifre Değiştir
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Üyelik Durumu -->
+    @if (Model.Roles != null && (Model.Roles.Contains("Agency") || Model.Roles.Contains("CorporateCustomer")))
+    {
+        <div class="profile-card">
+            <div class="profile-card-header">
+                <i class="bi bi-search"></i>
+                <h3>Üyelik Durumu</h3>
+            </div>
+
+            @if (Model.Roles.Contains("Agency"))
+            {
+                <div class="membership-banner">
+                    <i class="bi bi-rocket-takeoff-fill"></i>
+                    <div class="membership-banner-text">
+                        Ajans hesabınız. %30 indirim, API erişimi ve özel fiyatlandırma hakkınız vardır.
+                    </div>
+                </div>
+            }
+            else if (Model.Roles.Contains("CorporateCustomer"))
+            {
+                <div class="membership-banner">
+                    <i class="bi bi-building"></i>
+                    <div class="membership-banner-text">
+                        Kurumsal hesabınız. Özel fiyatlandırma ve toplu sipariş avantajlarından yararlanabilirsiniz.
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Hızlı Erişim -->
+    <div class="profile-card">
+        <div class="profile-card-header">
+            <i class="bi bi-gear-fill"></i>
+            <h3>Hızlı Erişim</h3>
+        </div>
+
+        <div class="quick-access-grid">
+            <a href="/Account/Addresses" class="quick-access-btn">
+                <i class="bi bi-geo-alt-fill"></i>
+                <span>Adreslerim</span>
+            </a>
+            <a href="/Account/Orders" class="quick-access-btn">
+                <i class="bi bi-bag-fill"></i>
+                <span>Sipariş Geçmişim</span>
+            </a>
+            @if (Model.Roles != null && Model.Roles.Contains("Customer") && !Model.Roles.Contains("Agency"))
+            {
+                <a href="/Account/ApplyAgency" class="quick-access-btn">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                    <span>Ajans Başvurum</span>
+                </a>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Kurumsal Üyelik Baþarýlý";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg text-center">
+                <div class="card-body p-5">
+                    <!-- Baþarý Ýkonu -->
+                    <div class="mb-4">
+                        <div class="rounded-circle bg-success d-inline-flex align-items-center justify-content-center" 
+                             style="width: 100px; height: 100px;">
+                            <i class="bi bi-check-lg text-white" style="font-size: 3rem;"></i>
+                        </div>
+                    </div>
+
+                    <!-- Baþlýk -->
+                    <h2 class="fw-bold text-success mb-3">Tebrikler!</h2>
+                    <p class="lead text-muted mb-4">Kurumsal müþteri statüsüne baþarýyla geçtiniz.</p>
+
+                    <!-- Avantajlar Listesi -->
+                    <div class="bg-light rounded-3 p-4 mb-4 text-start">
+                        <h5 class="mb-3"><i class="bi bi-gift text-primary me-2"></i>Artýk Sahip Olduðunuz Avantajlar:</h5>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Tüm ürünlerde <strong>%15 indirim</strong>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Tüm sipariþlerde <strong>ücretsiz kargo</strong>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <strong>Toplu alým</strong> fýrsatlarý
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <strong>Öncelikli</strong> müþteri desteði
+                            </li>
+                            <li class="mb-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <strong>Fatura</strong> kesim kolaylýðý
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Ödeme Özeti -->
+                    <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+                        <i class="bi bi-receipt me-2"></i>
+                        <span>Ödeme tutarý: <strong>?100,00</strong> baþarýyla tahsil edildi.</span>
+                    </div>
+
+                    <!-- Aksiyonlar -->
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("List", "Product")" class="btn btn-success btn-lg">
+                            <i class="bi bi-cart-check me-2"></i>Alýþveriþe Baþla
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">
+                            <i class="bi bi-house me-2"></i>Ana Sayfaya Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bilgi Notu -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Kurumsal üyelik avantajlarýnýz hemen aktif olmuþtur.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>

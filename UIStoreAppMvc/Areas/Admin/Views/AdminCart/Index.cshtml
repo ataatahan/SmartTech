@@ -1,0 +1,149 @@
+@model IEnumerable<Application.DTOs.CartItemDTOs.AdminCartDto>
+
+@{
+
+    ViewData["Title"] = "Sepetler";
+
+}
+
+
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h3>Sepetler</h3>
+
+    <form class="d-flex gap-2" method="get">
+        <input type="text" name="search" class="form-control form-control-sm" placeholder="Kullanıcı adı / e-posta" />
+        <input type="number" step="0.01" name="minTotal" class="form-control form-control-sm" placeholder="Min. Toplam" />
+        <input type="number" name="minItems" class="form-control form-control-sm" placeholder="Min. Ürün" />
+        <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-funnel me-1"></i> Filtrele</button>
+    </form>
+
+</div>
+
+
+
+<div class="card card-admin p-3">
+
+    @if (!Model.Any())
+
+    {
+
+        <div class="text-center text-white py-4">Aktif sepet bulunmuyor.</div>
+
+    }
+
+    else
+
+    {
+
+        <div class="accordion" id="cartsAccordion">
+
+            @{ var index = 0; }
+
+            @foreach (var cart in Model)
+
+            {
+
+                var accordionId = $"cart-{index}";
+
+                index++;
+
+                <div class="accordion-item bg-transparent border-0 mb-2">
+
+                    <h2 class="accordion-header" id="heading-@accordionId">
+
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@accordionId" aria-expanded="false" aria-controls="collapse-@accordionId">
+
+                            <div class="d-flex flex-column flex-md-row w-100 justify-content-between align-items-md-center">
+
+                                <div>
+
+                                    <strong>@cart.CustomerName</strong>
+
+                                    <span class="text-muted ms-2">(ID: @cart.CustomerId)</span>
+
+                                </div>
+
+                                <div class="small text-end mt-2 mt-md-0">
+
+                                    <span class="me-3">Ürün: <strong>@cart.TotalItemCount</strong></span>
+
+                                    <span>Toplam: <strong>@cart.TotalPrice.ToString("C2")</strong></span>
+
+                                </div>
+
+                            </div>
+
+                        </button>
+
+                    </h2>
+
+                    <div id="collapse-@accordionId" class="accordion-collapse collapse" aria-labelledby="heading-@accordionId" data-bs-parent="#cartsAccordion">
+
+                        <div class="accordion-body">
+
+                            <div class="table-responsive">
+
+                                <table class="table table-sm table-striped table-hover align-middle mb-0 text-white">
+
+                                    <thead>
+
+                                        <tr class="muted small">
+
+                                            <th>Ürün ID</th>
+
+                                            <th>Ürün Adı</th>
+
+                                            <th class="text-center">Adet</th>
+
+                                            <th class="text-end">Birim Fiyat</th>
+
+                                            <th class="text-end">Toplam</th>
+
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var item in cart.Items)
+
+                                        {
+
+                                            <tr>
+
+                                                <td>@item.ProductId</td>
+
+                                                <td>@item.ProductName</td>
+
+                                                <td class="text-center">@item.Quantity</td>
+
+                                                <td class="text-end">@item.UnitPrice.ToString("C2")</td>
+
+                                                <td class="text-end">@item.Total.ToString("C2")</td>
+
+                                            </tr>
+
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            }
+
+        </div>
+
+    }
+
+</div>
+

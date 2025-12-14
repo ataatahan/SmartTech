@@ -1,0 +1,84 @@
+@model IEnumerable<Application.DTOs.UserDTOs.UserListDto>
+@{
+    ViewData["Title"] = "Çöp Kutusu - Kullanıcılar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Çöp Kutusu</h3>
+    <a class="btn btn-outline-light" href="@Url.Action("Index","User", new { area = "Admin" })">
+        <i class="bi bi-arrow-left-circle me-1"></i> Aktif Kullanıcılara Dön
+    </a>
+</div>
+
+<div class="card card-admin p-3">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover text-white align-middle mb-0">
+            <thead>
+                <tr class="muted small">
+                    <th>#</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th>Rol</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Çöp kutusunda kullanıcı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.Id</td>
+                            <td>@user.UserName</td>
+                            <td>@user.Email</td>
+                            <td>@user.PhoneNumber</td>
+                            <td>
+                                @{
+                                    var roleClass = user.Role == "Admin" ? "bg-danger" :
+                                                    user.Role == "CorporateCustomer" ? "bg-warning text-dark" :
+                                                    user.Role == "Agency" ? "bg-info text-dark" :
+                                                    user.Role == "Customer" ? "bg-primary" : "bg-secondary";
+                                }
+                                <span class="badge rounded-pill @roleClass">@user.Role</span>
+                            </td>
+                            <td>
+                                <form method="post"
+                                      asp-action="Restore"
+                                      asp-route-id="@user.Id"
+                                      asp-area="Admin"
+                                      style="display:inline-block"
+                                      onsubmit="return confirm('Kullanıcıyı geri almak istediğinizden emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-success">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Geri Al
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      asp-action="HardDelete"
+                                      asp-route-id="@user.Id"
+                                      asp-area="Admin"
+                                      style="display:inline-block"
+                                      onsubmit="return confirm('Bu kullanıcıyı kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.');">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash3-fill"></i> Kalıcı Sil
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,520 @@
+@{
+    ViewData["Title"] = "Hakkımızda";
+}
+
+@section Styles{
+    <style>
+        .about-hero {
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            border-radius: 1.5rem;
+            padding: 4rem 2rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .about-hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-card {
+            border: 2px solid #e9ecef;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+            height: 100%;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #2563eb;
+        }
+
+        .about-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .mission-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            margin: 3rem 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .value-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .value-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-color: #2563eb;
+        }
+
+        .value-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .stats-section {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 1.5rem;
+            padding: 4rem 2rem;
+            color: white;
+            margin: 4rem 0;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .team-section {
+            margin: 4rem 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #2563eb 0%, #06b6d4 100%);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        @@media (max-width: 991.98px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item {
+                flex-direction: row !important;
+                padding-left: 3rem;
+            }
+
+            .timeline-content {
+                width: 100%;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+    </style>
+}
+
+<div class="about-hero">
+    <div class="about-hero-content">
+        <h1 class="display-4 fw-bold mb-3">Hakkımızda</h1>
+        <p class="lead mb-0">Akıllı ev teknolojilerinde öncü, güvenilir ve yenilikçi çözümler sunan bir teknoloji mağazasıyız</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Misyon ve Vizyon -->
+    <section class="mission-section">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3">Misyonumuz</h3>
+                    <p class="text-muted mb-0">
+                        Her evi akıllı teknolojilerle buluşturarak, yaşam kalitesini artırmak ve enerji verimliliğini sağlamak. 
+                        Müşterilerimize en kaliteli ürünleri, en uygun fiyatlarla sunarak, akıllı ev deneyimini herkes için erişilebilir kılmak.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3">Vizyonumuz</h3>
+                    <p class="text-muted mb-0">
+                        Türkiye'nin önde gelen akıllı ev teknolojileri platformu olmak. 
+                        İnovasyon, kalite ve müşteri memnuniyeti odaklı yaklaşımımızla, akıllı ev ekosisteminde lider konumda olmak.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Değerlerimiz -->
+    <section class="mt-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Değerlerimiz</h2>
+            <p class="lead text-muted">Çalışma prensiplerimiz ve değerlerimiz</p>
+        </div>
+        <div class="values-grid">
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-2">İnovasyon</h5>
+                    <p class="text-muted mb-0 small">Sürekli gelişen teknoloji dünyasında öncü olmayı hedefliyoruz.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-2">Güvenilirlik</h5>
+                    <p class="text-muted mb-0 small">Müşterilerimize güvenilir ürünler ve hizmetler sunuyoruz.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-2">Müşteri Odaklılık</h5>
+                    <p class="text-muted mb-0 small">Müşteri memnuniyeti bizim önceliğimizdir.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-2">Sürdürülebilirlik</h5>
+                    <p class="text-muted mb-0 small">Çevreye duyarlı çözümlerle geleceği koruyoruz.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-2">Kalite</h5>
+                    <p class="text-muted mb-0 small">En yüksek kalite standartlarını benimsiyoruz.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-2">Şeffaflık</h5>
+                    <p class="text-muted mb-0 small">Açık ve şeffaf iletişim kuruyoruz.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İstatistikler -->
+    <section class="stats-section">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Rakamlarla Smart Tech</h2>
+            <p class="lead opacity-90">Başarılarımız ve büyümemiz</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Mutlu Müşteri</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Ürün Çeşidi</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Teslim Edilen Ürün</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-number">%98</div>
+                    <div class="stat-label">Müşteri Memnuniyeti</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hikayemiz -->
+    <section class="mt-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Hikayemiz</h2>
+            <p class="lead text-muted">Smart Tech'in yolculuğu</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h5 class="fw-bold mb-2">2020 - Başlangıç</h5>
+                            <p class="text-muted mb-0">
+                                Smart Tech, akıllı ev teknolojilerine olan tutkuyla kuruldu. 
+                                Küçük bir ekiple başlayan yolculuğumuz, müşterilerimize en iyi ürünleri sunma hedefiyle devam etti.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h5 class="fw-bold mb-2">2021 - Büyüme</h5>
+                            <p class="text-muted mb-0">
+                                Ürün yelpazemizi genişlettik ve müşteri tabanımızı artırdık. 
+                                Kurumsal müşterilerimiz için özel çözümler geliştirmeye başladık.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h5 class="fw-bold mb-2">2022 - İnovasyon</h5>
+                            <p class="text-muted mb-0">
+                                Online platformumuzu geliştirdik ve müşterilerimize daha iyi bir alışveriş deneyimi sunduk. 
+                                Teknik destek ekibimizi güçlendirdik.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h5 class="fw-bold mb-2">2023 - Genişleme</h5>
+                            <p class="text-muted mb-0">
+                                Ajans ve distribütör ağımızı genişlettik. 
+                                Türkiye genelinde daha fazla müşteriye ulaştık ve sektörde öncü konuma geldik.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h5 class="fw-bold mb-2">2024 - Bugün</h5>
+                            <p class="text-muted mb-0">
+                                Türkiye'nin önde gelen akıllı ev teknolojileri platformu olarak, 
+                                binlerce mutlu müşteriye hizmet veriyor ve sürekli gelişmeye devam ediyoruz.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Neden Bizi Seçmelisiniz -->
+    <section class="mt-5 mb-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Neden Smart Tech?</h2>
+            <p class="lead text-muted">Size özel avantajlar ve hizmetler</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Hızlı ve Güvenli Teslimat</h4>
+                    <p class="text-muted mb-0">
+                        Siparişleriniz en kısa sürede, güvenli paketleme ile kapınıza kadar gelir. 
+                        Türkiye genelinde hızlı kargo seçenekleri.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">7/24 Teknik Destek</h4>
+                    <p class="text-muted mb-0">
+                        Uzman teknik destek ekibimiz, ürün kurulumu ve kullanımı konusunda size yardımcı olmak için her zaman yanınızda.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Garanti ve İade</h4>
+                    <p class="text-muted mb-0">
+                        Tüm ürünlerimizde resmi garanti ve kolay iade süreci. 
+                        Memnun kalmadığınız ürünleri 14 gün içinde iade edebilirsiniz.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Özel Fiyatlar</h4>
+                    <p class="text-muted mb-0">
+                        Kurumsal ve ajans müşterilerimiz için özel indirimler. 
+                        Toplu siparişlerde ek avantajlar.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Orijinal Ürünler</h4>
+                    <p class="text-muted mb-0">
+                        Sadece orijinal ve sertifikalı ürünler satıyoruz. 
+                        Kalite garantisi ve güvenli alışveriş.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card text-center">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Uzman Danışmanlık</h4>
+                    <p class="text-muted mb-0">
+                        Akıllı ev çözümleriniz için ücretsiz danışmanlık hizmeti. 
+                        Size en uygun ürünleri seçmenize yardımcı oluyoruz.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Bölümü -->
+    <section class="mt-5 mb-5">
+        <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);">
+            <div class="card-body p-5 text-center text-white">
+                <h2 class="display-5 fw-bold mb-3">Bizimle İletişime Geçin</h2>
+                <p class="lead mb-4 opacity-90">
+                    Sorularınız mı var? Size yardımcı olmaktan mutluluk duyarız.
+                </p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a href="@Url.Action("Contact","Home")" class="btn btn-light btn-lg px-5">
+                        <i class="fa-solid fa-envelope me-2"></i>İletişime Geç
+                    </a>
+                    <a href="@Url.Action("List","Product")" class="btn btn-outline-light btn-lg px-5">
+                        <i class="fa-solid fa-grid-2 me-2"></i>Ürünleri İncele
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

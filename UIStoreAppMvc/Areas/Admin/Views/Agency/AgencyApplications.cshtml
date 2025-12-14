@@ -1,0 +1,84 @@
+@using Application.DTOs.CustomerDTOs
+@model List<AgencyApplicationDto>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Ajans Baþvurularý";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>Ajans Baþvurularý</h3>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Kullanýcý Id</th>
+            <th>Þirket</th>
+            <th>Vergi No</th>
+            <th>Ýrtibat Kiþisi</th>
+            <th>Telefon</th>
+            <th>Baþvuru Tarihi</th>
+            <th>Belge(ler)</th>
+            <th>Ýþlem</th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model != null && Model.Count > 0)
+    {
+        foreach (var app in Model)
+        {
+            <tr>
+                <td>@app.Id</td>
+                <td>@app.UserId</td>
+                <td>@app.CompanyName</td>
+                <td>@app.TaxNumber</td>
+                <td>@app.ContactPerson</td>
+                <td>@app.Phone</td>
+                <td>@app.AppliedDate.ToString("dd.MM.yyyy")</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(app.TaxDocumentPath))
+                    {
+                        <a href="/uploads/agency/@app.TaxDocumentPath" target="_blank" class="btn btn-sm btn-outline-secondary me-1">Vergi Dök.</a>
+                    }
+                    @if (!string.IsNullOrEmpty(app.SignatureCircularPath))
+                    {
+                        <a href="/uploads/agency/@app.SignatureCircularPath" target="_blank" class="btn btn-sm btn-outline-secondary me-1">Ýmza Sirkü</a>
+                    }
+                    @if (!string.IsNullOrEmpty(app.TradeRegistryPath))
+                    {
+                        <a href="/uploads/agency/@app.TradeRegistryPath" target="_blank" class="btn btn-sm btn-outline-secondary">Ticaret Sicil</a>
+                    }
+                </td>
+                <td>
+                    <form asp-action="Approve" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@app.Id" />
+                        <button type="submit" class="btn btn-sm btn-success me-1">
+                            <i class="bi bi-check2-circle me-1"></i>Onayla
+                        </button>
+                    </form>
+                    <form asp-action="Reject" method="post" class="d-inline" onsubmit="return confirm('Bu baþvuru reddedilecek. Emin misiniz?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@app.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="bi bi-x-circle me-1"></i>Reddet
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    else
+    {
+        <tr>
+            <td colspan="9" class="text-center text-muted">Bekleyen baþvuru bulunmuyor.</td>
+        </tr>
+    }
+    </tbody>
+</table>

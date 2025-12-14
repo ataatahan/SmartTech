@@ -1,0 +1,929 @@
+@using Application.DTOs.ProductDTOs
+@using System.Linq
+@model IEnumerable<ProductDto>
+
+@{
+    var myApp = ViewBag.MyAgencyApplication; // MyAgencyApplicationDto or null
+    var products = Model?.ToList() ?? new List<ProductDto>();
+    var featuredProducts = products.Take(4).ToList();
+    var recommendedProducts = products.Skip(4).Take(4).ToList();
+}
+
+@section Styles{
+    <style>
+        .home-hero {
+            background: radial-gradient(circle at top left, #d7ecff 0, #fff 40%, #f4f6fb 100%);
+            border-radius: 1.5rem;
+            padding: 2.5rem 2rem;
+        }
+
+        .home-hero-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(13, 110, 253, 0.08);
+            color: #0b5ed7;
+        }
+
+        .home-hero-title {
+            font-size: clamp(1.9rem, 3vw, 2.4rem);
+            font-weight: 700;
+        }
+
+        .home-hero-highlight {
+            color: #0b5ed7;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .section-subtitle {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .product-section {
+            margin-top: 2rem;
+        }
+
+        .product-section-header {
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .vision-section {
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            color: white;
+            margin: 3rem 0;
+        }
+
+        .vision-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .vision-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .vision-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .campaign-section {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            color: white;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .campaign-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .campaign-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .campaign-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .campaign-price {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        .campaign-price-small {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0.5rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .original-price-small {
+            font-size: 1rem;
+            text-decoration: line-through;
+            color: rgba(255, 255, 255, 0.9);
+            margin-right: 0.5rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .membership-section {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            color: white;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .membership-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .membership-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            height: 100%;
+        }
+
+        .membership-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .membership-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .benefit-item i {
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .membership-promo {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ffc107 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            color: white;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        .membership-promo::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .membership-promo::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .promo-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            color: #333;
+            border: 3px solid transparent;
+        }
+
+        .promo-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border-color: #ffc107;
+        }
+
+        .promo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .promo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        }
+
+        .promo-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #28a745;
+            margin: 1rem 0;
+        }
+
+        .promo-highlight {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+    </style>
+}
+
+@if (myApp != null && myApp.IsApproved == false)
+{
+    <div class="alert alert-warning d-flex align-items-center" role="alert">
+        <i class="bi bi-hourglass-split me-2"></i>
+        <div>
+            Ajans başvurunuz incelemede. Onaylandığında ajans avantajlarınız aktif olacaktır.
+        </div>
+    </div>
+}
+
+@if (!User.Identity.IsAuthenticated)
+{
+    <!-- Giriş Yapmamış Kullanıcılar İçin Üyelik Reklamı -->
+    <section class="membership-promo">
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-10 mx-auto text-center">
+                    <span class="promo-badge"><i class="bi bi-star-fill me-1"></i>Özel Fırsat</span>
+                    <h2 class="display-4 fw-bold mb-3">Özel Üyelik Avantajlarından Yararlanın!</h2>
+                    <p class="lead mb-0 fs-4">
+                        <span class="promo-highlight">%15 - %30</span> ekstra indirim, <span class="promo-highlight">ücretsiz kargo</span> ve <span class="promo-highlight">özel destek</span> hizmetleri için hemen üye olun!
+                    </p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="promo-card text-center">
+                        <div class="promo-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3">Kurumsal Üyelik</h3>
+                        <p class="text-muted mb-3">Şirketiniz için özel fiyatlar ve avantajlar</p>
+                        <div class="promo-price mb-3">%15 İndirim</div>
+                        <div class="text-start mb-4">
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>%15 Özel İndirim</strong> - Tüm ürünlerde</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Ücretsiz Kargo</strong> - Her siparişte</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Öncelikli Destek</strong> - 7/24 yardım</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Toplu Sipariş</strong> - Özel fiyat teklifi</span>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("Register","Account")" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="bi bi-person-plus me-2"></i>Hesap Oluştur
+                        </a>
+                        <a href="@Url.Action("ApplyCorporate","Account")" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="bi bi-building me-2"></i>Kurumsal Başvurusu
+                        </a>
+                        <p class="small text-muted mt-2 mb-0">1-2 iş günü içinde onaylanır</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="promo-card text-center">
+                        <div class="promo-icon">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3">Ajans Üyeliği</h3>
+                        <p class="text-muted mb-3">Bayi ve distribütörler için özel avantajlar</p>
+                        <div class="promo-price mb-3">%30 İndirim</div>
+                        <div class="text-start mb-4">
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>%30 Özel İndirim</strong> - En yüksek avantaj</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Ücretsiz Kargo</strong> - Her siparişte</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Bayi Fiyatları</strong> - Özel fiyat listesi</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Pazarlama Desteği</strong> - Materyal ve içerik</span>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("Register","Account")" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="bi bi-person-plus me-2"></i>Hesap Oluştur
+                        </a>
+                        <a href="@Url.Action("ApplyAgency","Account")" class="btn btn-outline-success btn-lg w-100">
+                            <i class="bi bi-shop me-2"></i>Ajans Başvurusu
+                        </a>
+                        <p class="small text-muted mt-2 mb-0">1-2 iş günü içinde onaylanır</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <p class="mb-2 opacity-90">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Not:</strong> Önce ücretsiz hesap oluşturun, sonra kurumsal veya ajans başvurusu yapabilirsiniz. Başvurular hızlıca değerlendirilir.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i>Güvenli Başvuru
+                    </span>
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        <i class="bi bi-clock me-1"></i>Hızlı Onay
+                    </span>
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        <i class="bi bi-gift me-1"></i>Anında Avantajlar
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Hero alanı -->
+<div class="home-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <div class="home-hero-badge mb-2 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-house-door-fill"></i> Akıllı evinizi birkaç dokunuşla yönetin
+            </div>
+            <h1 class="home-hero-title mb-3">
+                <span class="home-hero-highlight">Akıllı ampullerden güvenlik kameralarına</span> kadar
+                tüm akıllı ev ürünleri tek bir yerde.
+            </h1>
+            <p class="text-muted mb-4">
+                Evinizi uzaktan yönetin, enerjiden tasarruf edin ve güvenliği artırın. Uyumlu akıllı ev cihazlarıyla tüm kontrol cebinizde.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("List","Product")" class="btn btn-primary px-4">
+                    <i class="bi bi-grid-2 me-1"></i> Tüm Ürünler
+                </a>
+                <a href="@Url.Action("Campaigns","Home")" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-stars me-1"></i> Akıllı Ev Kampanyaları
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="border rounded-4 px-3 py-3 h-100 bg-white">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-wifi fs-4 text-primary me-2"></i>
+                            <span class="fw-semibold small">Her Yerden Kontrol</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Telefonunuzdan ışıkları, prizleri ve güvenlik kameralarını anında yönetin.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="border rounded-4 px-3 py-3 h-100 bg-white">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-shield-lock fs-4 text-success me-2"></i>
+                            <span class="fw-semibold small">Güvenlik & Kamera</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Akıllı kameralar ve sensörlerle evinizi 7/24 izleyin ve bildirim alın.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="border rounded-4 px-3 py-3 h-100 bg-white">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-lightning-charge-fill fs-4 text-warning me-2"></i>
+                            <span class="fw-semibold small">Enerji Verimliliği</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Akıllı priz ve termostatlarla faturalarınızı düşürün, tasarruf sağlayın.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="border rounded-4 px-3 py-3 h-100 bg-white">
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-ui-checks-grid fs-4 text-info me-2"></i>
+                            <span class="fw-semibold small">Uyumlu Ekosistem</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Birbiriyle uyumlu akıllı ev ürünleriyle tek uygulamadan tüm evi kontrol edin.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Akıllı Ev Kampanyaları -->
+<section class="campaign-section">
+    <div class="container">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <span class="campaign-badge"><i class="bi bi-stars me-1"></i>Özel Kampanyalar</span>
+                <h2 class="display-5 fw-bold mb-3">Akıllı Ev Kampanyaları</h2>
+                <p class="lead mb-0">
+                    Sınırlı süre özel fırsatlar! Akıllı ev ürünlerinde büyük indirimler ve avantajlı paket fiyatları sizleri bekliyor.
+                </p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="campaign-card h-100 text-center">
+                    <i class="bi bi-lightning-charge-fill fs-1 mb-3"></i>
+                    <h4 class="fw-bold mb-2">Enerji Tasarrufu Paketi</h4>
+                    <p class="mb-3">Akıllı priz + Termostat + LED Ampul</p>
+                    <div class="mb-3">
+                        <div>
+                            <span class="original-price-small">₺1.087,90</span>
+                            <span class="badge bg-light text-dark">%25 İndirim</span>
+                        </div>
+                        <div class="campaign-price-small">₺816,00</div>
+                    </div>
+                    <form asp-action="AddPackage" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="packageName" value="Enerji Tasarrufu Paketi" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index")" />
+                        <button type="submit" class="btn btn-light btn-lg w-100">
+                            <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="campaign-card h-100 text-center">
+                    <i class="bi bi-shield-check-fill fs-1 mb-3"></i>
+                    <h4 class="fw-bold mb-2">Güvenlik Seti</h4>
+                    <p class="mb-3">Kamera + Sensör Seti + Alarm</p>
+                    <div class="mb-3">
+                        <div>
+                            <span class="original-price-small">₺4.697,00</span>
+                            <span class="badge bg-light text-dark">%30 İndirim</span>
+                        </div>
+                        <div class="campaign-price-small">₺3.288,00</div>
+                    </div>
+                    <form asp-action="AddPackage" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="packageName" value="Güvenlik Seti" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index")" />
+                        <button type="submit" class="btn btn-light btn-lg w-100">
+                            <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="campaign-card h-100 text-center">
+                    <i class="bi bi-house-heart-fill fs-1 mb-3"></i>
+                    <h4 class="fw-bold mb-2">Tam Ev Paketi</h4>
+                    <p class="mb-3">Tüm kategorilerden seçilmiş ürünler</p>
+                    <div class="mb-3">
+                        <div>
+                            <span class="original-price-small">₺5.776,90</span>
+                            <span class="badge bg-light text-dark">%35 İndirim</span>
+                        </div>
+                        <div class="campaign-price-small">₺3.755,00</div>
+                    </div>
+                    <form asp-action="AddPackage" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="packageName" value="Tam Ev Paketi" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index")" />
+                        <button type="submit" class="btn btn-light btn-lg w-100">
+                            <i class="bi bi-cart-plus me-1"></i>Sepete Ekle
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Campaigns","Home")" class="btn btn-outline-light btn-lg px-5">
+                <i class="bi bi-stars me-2"></i>Tüm Kampanyaları Görüntüle
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (User.Identity.IsAuthenticated && !User.IsInRole("CorporateCustomer") && !User.IsInRole("Agency"))
+{
+    <!-- Özel Üyelik Reklam Bölümü -->
+    <section class="membership-promo">
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-10 mx-auto text-center">
+                    <span class="promo-badge"><i class="bi bi-star-fill me-1"></i>Özel Fırsat</span>
+                    <h2 class="display-4 fw-bold mb-3">Özel Üyelik Avantajlarından Yararlanın!</h2>
+                    <p class="lead mb-0 fs-4">
+                        <span class="promo-highlight">%15 - %30</span> ekstra indirim, <span class="promo-highlight">ücretsiz kargo</span> ve <span class="promo-highlight">özel destek</span> hizmetleri sizleri bekliyor!
+                    </p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="promo-card text-center">
+                        <div class="promo-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3">Kurumsal Üyelik</h3>
+                        <p class="text-muted mb-3">Şirketiniz için özel fiyatlar ve avantajlar</p>
+                        <div class="promo-price mb-3">%15 İndirim</div>
+                        <div class="text-start mb-4">
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>%15 Özel İndirim</strong> - Tüm ürünlerde</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Ücretsiz Kargo</strong> - Her siparişte</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Öncelikli Destek</strong> - 7/24 yardım</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Toplu Sipariş</strong> - Özel fiyat teklifi</span>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("ApplyCorporate","Account")" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-building me-2"></i>Kurumsal Üyelik Başvurusu Yap
+                        </a>
+                        <p class="small text-muted mt-2 mb-0">1-2 iş günü içinde onaylanır</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="promo-card text-center">
+                        <div class="promo-icon">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3">Ajans Üyeliği</h3>
+                        <p class="text-muted mb-3">Bayi ve distribütörler için özel avantajlar</p>
+                        <div class="promo-price mb-3">%30 İndirim</div>
+                        <div class="text-start mb-4">
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>%30 Özel İndirim</strong> - En yüksek avantaj</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Ücretsiz Kargo</strong> - Her siparişte</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Bayi Fiyatları</strong> - Özel fiyat listesi</span>
+                            </div>
+                            <div class="benefit-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span><strong>Pazarlama Desteği</strong> - Materyal ve içerik</span>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("ApplyAgency","Account")" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-shop me-2"></i>Ajans Üyelik Başvurusu Yap
+                        </a>
+                        <p class="small text-muted mt-2 mb-0">1-2 iş günü içinde onaylanır</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <p class="mb-2 opacity-90">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Not:</strong> Üyelik başvuruları hızlıca değerlendirilir. Onaylandıktan sonra tüm avantajlar otomatik olarak aktif olur.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i>Güvenli Başvuru
+                    </span>
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        <i class="bi bi-clock me-1"></i>Hızlı Onay
+                    </span>
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        <i class="bi bi-gift me-1"></i>Anında Avantajlar
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Smart Tech Vizyonu -->
+<section class="vision-section">
+    <div class="container">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="display-5 fw-bold mb-3">Smart Tech Vizyonu</h2>
+                <p class="lead mb-0">
+                    Türkiye'nin önde gelen akıllı ev teknolojileri platformu olarak, her evi geleceğin teknolojisiyle buluşturmayı hedefliyoruz.
+                </p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="vision-card h-100">
+                    <div class="vision-icon">
+                        <i class="bi bi-lightbulb-fill"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">İnovasyon</h4>
+                    <p class="mb-0">
+                        En son teknoloji ürünlerini müşterilerimizle buluşturarak, akıllı ev deneyimini herkes için erişilebilir kılıyoruz. Sürekli gelişen teknoloji dünyasında öncü olmayı hedefliyoruz.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="vision-card h-100">
+                    <div class="vision-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Müşteri Odaklılık</h4>
+                    <p class="mb-0">
+                        Müşterilerimizin ihtiyaçlarını anlayarak, onlara en uygun çözümleri sunuyoruz. Teknik destek ve danışmanlık hizmetlerimizle, akıllı ev yolculuğunuzda yanınızdayız.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="vision-card h-100">
+                    <div class="vision-icon">
+                        <i class="bi bi-globe"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Sürdürülebilirlik</h4>
+                    <p class="mb-0">
+                        Enerji verimli ürünlerle çevreye duyarlı çözümler sunarak, hem doğayı koruyor hem de müşterilerimizin enerji maliyetlerini düşürüyoruz. Gelecek nesillere daha yaşanabilir bir dünya bırakmak için çalışıyoruz.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (products.Any())
+{
+    <!-- Tüm Ürünler Butonu -->
+    <div class="text-center mb-5">
+        <a href="@Url.Action("List","Product")" class="btn btn-primary btn-lg px-5 py-3">
+            <i class="bi bi-grid-2 me-2"></i> Tüm Ürünleri Görüntüle
+        </a>
+    </div>
+
+    <!-- Öne çıkan akıllı ev ürünleri -->
+    <section class="product-section">
+        <div class="product-section-header d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="section-title mb-0">Öne Çıkan Akıllı Ev Ürünleri</h2>
+                <div class="section-subtitle">Aydınlatma, güvenlik ve enerji yönetimi için seçilmiş akıllı cihazlar</div>
+            </div>
+            <a href="@Url.Action("List","Product")" class="btn btn-sm btn-outline-primary">
+                Tüm ürünleri gör
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            @foreach (var product in featuredProducts)
+            {
+                @Html.Partial("_ProductCard", product)
+            }
+        </div>
+    </section>
+
+    @if (recommendedProducts.Any())
+    {
+        <!-- Sizin için önerilenler -->
+        <section class="product-section">
+            <div class="product-section-header d-flex justify-content-between align-items-center">
+                <div>
+                <h2 class="section-title mb-0">Sizin İçin Önerilen Akıllı Cihazlar</h2>
+                <div class="section-subtitle">Mevcut sisteminizi tamamlayacak diğer akıllı ev ürünleri</div>
+                </div>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                @foreach (var product in recommendedProducts)
+                {
+                    @Html.Partial("_ProductCard", product)
+                }
+            </div>
+        </section>
+    }
+
+    <!-- Popüler Kategoriler -->
+    <section class="product-section">
+        <div class="product-section-header">
+            <h2 class="section-title mb-0">Popüler Kategoriler</h2>
+            <div class="section-subtitle">En çok tercih edilen akıllı ev kategorileri</div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <i class="bi bi-lightbulb-fill fs-1 text-warning mb-3"></i>
+                    <h5 class="fw-bold">Akıllı Aydınlatma</h5>
+                    <p class="text-muted small mb-3">Renkli LED ampuller, akıllı lambalar ve aydınlatma sistemleri</p>
+                    <a href="@Url.Action("List","Product")" class="btn btn-sm btn-outline-primary">Ürünleri Gör</a>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <i class="bi bi-camera-video-fill fs-1 text-danger mb-3"></i>
+                    <h5 class="fw-bold">Güvenlik & Kamera</h5>
+                    <p class="text-muted small mb-3">Güvenlik kameraları, sensörler ve alarm sistemleri</p>
+                    <a href="@Url.Action("List","Product")" class="btn btn-sm btn-outline-primary">Ürünleri Gör</a>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <i class="bi bi-plug-fill fs-1 text-success mb-3"></i>
+                    <h5 class="fw-bold">Akıllı Priz & Enerji</h5>
+                    <p class="text-muted small mb-3">Akıllı prizler, enerji ölçüm cihazları ve güç yönetimi</p>
+                    <a href="@Url.Action("List","Product")" class="btn btn-sm btn-outline-primary">Ürünleri Gör</a>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <i class="bi bi-thermometer-half fs-1 text-info mb-3"></i>
+                    <h5 class="fw-bold">Termostat & Isıtma</h5>
+                    <p class="text-muted small mb-3">Akıllı termostatlar, ısıtma kontrolü ve iklim sistemleri</p>
+                    <a href="@Url.Action("List","Product")" class="btn btn-sm btn-outline-primary">Ürünleri Gör</a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <!-- Ürün Bulunamadığında Gösterilecek Alternatif İçerik -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center mb-5">
+                    <div class="mb-4">
+                        <i class="bi bi-search fs-1 text-primary mb-3"></i>
+                        <h2 class="display-6 fw-bold mb-3">Ürünlerimize Göz Atın</h2>
+                        <p class="lead text-muted">
+                            Akıllı ev teknolojileri dünyasında keşfedilecek çok şey var! Kategorilerimizi inceleyerek ihtiyacınıza uygun ürünleri bulabilir veya özel kampanyalarımızdan faydalanabilirsiniz.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 text-center p-4 hover-lift">
+                        <div class="mb-3">
+                            <i class="bi bi-grid-3x3-gap-fill fs-1 text-primary"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Tüm Kategoriler</h4>
+                        <p class="text-muted mb-4">
+                            Akıllı aydınlatma, güvenlik, enerji yönetimi ve daha fazlası. Tüm ürün kategorilerimizi keşfedin.
+                        </p>
+                        <a href="@Url.Action("List","Product")" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-arrow-right me-2"></i>Kategorileri Görüntüle
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 text-center p-4 hover-lift">
+                        <div class="mb-3">
+                            <i class="bi bi-stars fs-1 text-warning"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Özel Kampanyalar</h4>
+                        <p class="text-muted mb-4">
+                            Sınırlı süre özel fırsatlar! Paket ürünlerde büyük indirimler ve avantajlı fiyatlar sizleri bekliyor.
+                        </p>
+                        <a href="@Url.Action("Campaigns","Home")" class="btn btn-warning btn-lg w-100">
+                            <i class="bi bi-stars me-2"></i>Kampanyaları İncele
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 text-center p-4 hover-lift">
+                        <div class="mb-3">
+                            <i class="bi bi-envelope-paper-heart fs-1 text-danger"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Bize Ulaşın</h4>
+                        <p class="text-muted mb-4">
+                            Sorularınız mı var? Size yardımcı olmaktan mutluluk duyarız. İletişim sayfamızdan bize ulaşabilirsiniz.
+                        </p>
+                        <a href="@Url.Action("Contact","Home")" class="btn btn-danger btn-lg w-100">
+                            <i class="bi bi-envelope me-2"></i>İletişime Geç
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="alert alert-light border-primary border-2" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle-fill fs-3 text-primary me-3"></i>
+                            <div class="text-start">
+                                <h5 class="fw-bold mb-2">Yeni Ürünler Yakında!</h5>
+                                <p class="mb-0">
+                                    En son teknoloji ürünlerimiz yakında sizlerle buluşacak. Yeni ürünlerden haberdar olmak için bültenimize abone olabilir veya sosyal medya hesaplarımızı takip edebilirsiniz.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

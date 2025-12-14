@@ -1,0 +1,103 @@
+@model IEnumerable<Application.DTOs.UserDTOs.UserListDto>
+
+@{
+    ViewData["Title"] = "Tüm Kullanıcılar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Kullanıcılar</h3>
+        <p class="text-muted mb-0 small">Tüm kullanıcıları görüntüleyin ve yönetin</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="@Url.Action("Trash","User", new { area = "Admin" })">
+            <i class="bi bi-trash3 me-1"></i> Çöp Kutusu
+        </a>
+        <a class="btn btn-primary" href="@Url.Action("Create","User", new { area = "Admin" })">
+            <i class="bi bi-plus-lg me-1"></i> Yeni Kullanıcı
+        </a>
+    </div>
+</div>
+
+<div class="card card-admin p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">#</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th style="width: 150px;">Telefon</th>
+                    <th style="width: 150px;">Rol</th>
+                    <th style="width: 200px;" class="text-center">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            Kayıtlı kullanıcı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-muted">#@user.Id</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-person-fill text-primary"></i>
+                                    </div>
+                                    <div class="fw-semibold">@user.UserName</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small">@user.Email</div>
+                            </td>
+                            <td>
+                                <div class="small text-muted">@(user.PhoneNumber ?? "-")</div>
+                            </td>
+                            <td>
+                                @{
+                                    var roleClass = user.Role == "Admin" ? "bg-danger" :
+                                                    user.Role == "CorporateCustomer" ? "bg-warning text-dark" :
+                                                    user.Role == "Agency" ? "bg-info text-dark" :
+                                                    user.Role == "Customer" ? "bg-primary" : "bg-secondary";
+                                    var roleDisplay = user.Role == "CorporateCustomer" ? "Kurumsal" :
+                                                     user.Role == "Agency" ? "Ajans" :
+                                                     user.Role == "Customer" ? "Müşteri" : user.Role;
+                                }
+                                <span class="badge @roleClass">@roleDisplay</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       href="@Url.Action("Edit","User", new { id = user.Id, area = "Admin" })">
+                                        <i class="bi bi-pencil-square me-1"></i> Düzenle
+                                    </a>
+                                    <form method="post"
+                                          asp-action="Delete"
+                                          asp-route-id="@user.Id"
+                                          asp-area="Admin"
+                                          style="display:inline-block"
+                                          onsubmit="return confirm('Kullanıcıyı çöp kutusuna taşımak istediğinizden emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i> Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

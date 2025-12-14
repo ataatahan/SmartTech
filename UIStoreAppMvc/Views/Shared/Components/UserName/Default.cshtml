@@ -1,0 +1,6 @@
+@model UIStoreAppMvc.Components.UserNameViewModel
+
+@if (Model != null && !string.IsNullOrEmpty(Model.UserName))
+{
+    <a href="@Url.Action("Profile","Account")" class="top-bar-link user-greeting-link"><i class="fa-regular fa-circle-user me-1"></i>Merhaba, @Model.UserName</a>
+}

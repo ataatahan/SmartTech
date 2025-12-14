@@ -1,0 +1,108 @@
+@model IEnumerable<Application.DTOs.ProductDTOs.ProductDto>
+@{
+    ViewData["Title"] = "Ürünler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Ürünler</h3>
+        <p class="text-muted mb-0 small">Tüm ürünleri görüntüleyin ve yönetin</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="@Url.Action("Trash","Product", new { area = "Admin" })">
+            <i class="bi bi-trash3 me-1"></i> Çöp Kutusu
+        </a>
+        <a class="btn btn-primary" href="@Url.Action("Create","Product", new { area = "Admin" })">
+            <i class="bi bi-plus-lg me-1"></i> Yeni Ürün
+        </a>
+    </div>
+</div>
+
+<div class="card card-admin p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th style="width: 100px;">Görsel</th>
+                    <th>Ürün Adı</th>
+                    <th style="width: 120px;">Kategori</th>
+                    <th style="width: 120px;" class="text-end">Fiyat</th>
+                    <th style="width: 100px;" class="text-center">Stok</th>
+                    <th style="width: 200px;" class="text-center">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            Henüz ürün bulunmuyor.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach(var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-muted">#@p.Id</td>
+                            <td>
+                                <img src="/images/products/@(p.ImageUrl ?? "Default.png")" 
+                                     class="rounded" 
+                                     style="width:60px;height:60px;object-fit:cover;border:2px solid #e2e8f0" 
+                                     alt="@p.Name" />
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@p.Name</div>
+                                @if (!string.IsNullOrEmpty(p.Description) && p.Description.Length > 50)
+                                {
+                                    <div class="small text-muted">@p.Description.Substring(0, 50)...</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark">@p.CategoryId</span>
+                            </td>
+                            <td class="text-end">
+                                <span class="fw-bold text-primary">@p.Price.ToString("C2")</span>
+                            </td>
+                            <td class="text-center">
+                                @if (p.Stock > 10)
+                                {
+                                    <span class="badge bg-success">@p.Stock</span>
+                                }
+                                else if (p.Stock > 0)
+                                {
+                                    <span class="badge bg-warning text-dark">@p.Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Tükendi</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Update", "Product", new { id = p.Id, area = "Admin" })">
+                                        <i class="bi bi-pencil-square me-1"></i> Düzenle
+                                    </a>
+                                    <form method="post"
+                                          asp-action="Delete"
+                                          asp-route-id="@p.Id"
+                                          asp-area="Admin"
+                                          style="display:inline-block"
+                                          onsubmit="return confirm('Ürünü çöp kutusuna taşımak istediğinizden emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i> Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

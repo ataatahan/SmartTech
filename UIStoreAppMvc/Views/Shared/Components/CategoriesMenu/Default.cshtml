@@ -1,0 +1,31 @@
+@using Application.DTOs.CategoryDTOs
+
+@model IEnumerable<CategoryDto>
+
+@{
+    // Kategori isimlerine göre ikon eşleştirmesi
+    var categoryIcon = new Dictionary<string, string>
+    {
+        ["Akıllı Aydınlatma"] = "fa-lightbulb",
+        ["Güvenlik & Kamera"] = "fa-shield-halved",
+        ["Akıllı Priz & Enerji"] = "fa-plug",
+        ["Termostat & Isıtma"] = "fa-thermometer-half"
+    };
+}
+
+<ul class="dropdown-menu shadow border-0">
+    @foreach (var cat in Model)
+    {
+        var icon = categoryIcon.ContainsKey(cat.Name) ? categoryIcon[cat.Name] : "fa-tag";
+        <li>
+            <a class="dropdown-item"
+               asp-controller="Product"
+               asp-action="List"
+               asp-route-CategoryId="@cat.Id">
+                <i class="fa-solid @icon me-2"></i>
+                @cat.Name
+            </a>
+        </li>
+    }
+</ul>
+
