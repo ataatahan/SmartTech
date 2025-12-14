@@ -73,7 +73,7 @@ SmartTech/
 ### 1. Repository'yi Klonlayın
 
 ```bash
-git clone https://github.com/yourusername/SmartTech.git
+git clone https://github.com/ataatahan/SmartTech.git
 cd SmartTech
 ```
 
